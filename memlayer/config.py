@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     recall_w_kw: float = Field(default=0.15, ge=0.0)
     recall_recency_half_life_days: float = Field(default=30.0, gt=0.0)
     recall_query_rewrite: bool = False
+    # Decay: per-category half-life in days. Categories not listed never decay.
+    # Override in .env with JSON, e.g. DECAY_HALF_LIFE_DAYS={"trivia": 14, "plan": 90}
+    decay_half_life_days: dict[str, float] = Field(
+        default_factory=lambda: {"trivia": 14.0, "plan": 90.0, "other": 180.0}
+    )
+    decay_archive_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
+    decay_access_boost: float = Field(default=0.25, ge=0.0)
 
 
 def get_settings() -> Settings:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -151,6 +152,53 @@ class MemLayerAPIClient:
         params = {"hard": "true"} if hard else {}
         return dict(
             self._request("DELETE", f"/users/{user_id}/memories/{memory_id}", params=params)
+        )
+
+    def run_decay(
+        self, user_id: str, *, now: datetime | None = None, dry_run: bool = False
+    ) -> dict[str, Any]:
+        """Run a decay pass via `POST /users/{user_id}/maintenance/decay`."""
+        payload: dict[str, Any] = {"dry_run": dry_run}
+        if now is not None:
+            payload["now"] = now.isoformat()
+        return dict(self._request("POST", f"/users/{user_id}/maintenance/decay", json=payload))
+
+    def restore_memory(self, user_id: str, memory_id: str) -> dict[str, Any]:
+        """Restore an archived memory via `POST /users/{user_id}/memories/{id}/restore`."""
+        return dict(
+            self._request(
+                "POST",
+                f"/users/{user_id}/memories/{memory_id}/restore",
+                json={"reason": "restored via inspector"},
+            )
+        )
+
+    def get_stats(self, user_id: str) -> dict[str, Any]:
+        """Fetch namespace counts via `GET /users/{user_id}/stats`."""
+        return dict(self._request("GET", f"/users/{user_id}/stats"))
+
+    def delete_namespace(self, user_id: str) -> dict[str, Any]:
+        """Delete a whole namespace via `DELETE /users/{user_id}?confirm=<user_id>`."""
+        return dict(self._request("DELETE", f"/users/{user_id}", params={"confirm": user_id}))
+
+    def export_user(
+        self, user_id: str, *, include_turns: bool = True, include_deleted: bool = False
+    ) -> dict[str, Any]:
+        """Export a namespace as versioned JSON via `GET /users/{user_id}/export`."""
+        params = {
+            "include_turns": str(include_turns).lower(),
+            "include_deleted": str(include_deleted).lower(),
+        }
+        return dict(self._request("GET", f"/users/{user_id}/export", params=params))
+
+    def import_user(
+        self, user_id: str, bundle: dict[str, Any], *, mode: str = "merge"
+    ) -> dict[str, Any]:
+        """Import an export file via `POST /users/{user_id}/import?mode=merge|replace`."""
+        return dict(
+            self._request(
+                "POST", f"/users/{user_id}/import", params={"mode": mode}, json=bundle
+            )
         )
 
 
@@ -388,6 +436,164 @@ def _render_chat_tab(
     )
 
 
+def _render_decay_panel(client: MemLayerAPIClient, user_id: str) -> None:
+    with st.expander("Decay: archive stale trivia (simulate time)", expanded=False):
+        st.caption(
+            "Strength = importance x 0.5^(days since last use / half-life), boosted by use. "
+            "Memories below the threshold are archived (never deleted) and can be restored. "
+            "Preferences, biographical facts, relationships and skills never decay."
+        )
+        d1, d2, d3 = st.columns([1.2, 1.0, 1.0])
+        with d1:
+            days_ahead = st.number_input(
+                "Simulate days ahead",
+                min_value=0,
+                max_value=3650,
+                value=30,
+                step=7,
+                key=f"decay_days_{user_id}",
+            )
+        with d2:
+            dry_run = st.checkbox(
+                "Dry run (preview only)", value=True, key=f"decay_dry_{user_id}"
+            )
+        with d3:
+            run_clicked = st.button(
+                "Run decay", key=f"decay_run_{user_id}", type="primary", width="stretch"
+            )
+        if run_clicked:
+            when = datetime.now(UTC) + timedelta(days=int(days_ahead))
+            try:
+                st.session_state[f"decay_report_{user_id}"] = client.run_decay(
+                    user_id, now=when, dry_run=dry_run
+                )
+                if not dry_run:
+                    st.rerun()
+            except MemLayerAPIError as exc:
+                st.error(f"Decay failed: {exc}")
+
+        report = st.session_state.get(f"decay_report_{user_id}")
+        if report:
+            verb = "would archive" if report.get("dry_run") else "archived"
+            st.markdown(
+                f"**{verb} {report['archived_count']} of {report['evaluated']}** active "
+                f"memories at `{str(report['now'])[:10]}` (threshold `{report['threshold']}`)."
+            )
+            st.dataframe(
+                [
+                    {
+                        "archive": item["archived"],
+                        "strength": item["strength"],
+                        "category": item["category"],
+                        "half-life (d)": item["half_life_days"],
+                        "idle (d)": round(float(item["age_days"]), 1),
+                        "uses": item["access_count"],
+                        "statement": item["statement"],
+                    }
+                    for item in report.get("items", [])
+                ],
+                hide_index=True,
+                width="stretch",
+            )
+
+
+def _render_namespace_panel(client: MemLayerAPIClient, user_id: str) -> None:
+    with st.expander("Namespace: stats, export / import, delete", expanded=False):
+        stats: dict[str, Any] | None = None
+        try:
+            if user_id in client.list_users():
+                stats = client.get_stats(user_id)
+        except MemLayerAPIError as exc:
+            st.error(f"Failed to load namespace stats: {exc}")
+        if stats is None:
+            st.info("This namespace has no data yet. You can import an export file into it.")
+        else:
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Memories", stats["total_memories"])
+            m2.metric("Active", stats["by_status"].get("active", 0))
+            m3.metric("History events", stats["events"])
+            m4.metric("Turns / sessions", f"{stats['turns']} / {stats['sessions']}")
+            st.caption(
+                "By status: "
+                + ", ".join(f"{k}={v}" for k, v in sorted(stats["by_status"].items()))
+                + " | active by category: "
+                + ", ".join(f"{k}={v}" for k, v in sorted(stats["active_by_category"].items()))
+            )
+
+        st.markdown("**Export**")
+        e1, e2 = st.columns(2)
+        with e1:
+            include_turns = st.checkbox("Include turns", value=True, key=f"exp_turns_{user_id}")
+        with e2:
+            include_deleted = st.checkbox(
+                "Include soft-deleted memories",
+                value=False,
+                key=f"exp_deleted_{user_id}",
+                help="Off by default so data the user asked to forget is not exported.",
+            )
+        if stats is not None:
+            try:
+                bundle = client.export_user(
+                    user_id, include_turns=include_turns, include_deleted=include_deleted
+                )
+                st.download_button(
+                    "Download export (JSON)",
+                    data=json.dumps(bundle, indent=2, ensure_ascii=False),
+                    file_name=f"memlayer_{user_id}.json",
+                    mime="application/json",
+                    key=f"exp_download_{user_id}",
+                )
+            except MemLayerAPIError as exc:
+                st.error(f"Export failed: {exc}")
+
+        st.markdown("**Import**")
+        uploaded = st.file_uploader(
+            "Export file (.json)", type=["json"], key=f"imp_file_{user_id}"
+        )
+        mode = st.radio(
+            "Mode",
+            options=["merge", "replace"],
+            horizontal=True,
+            key=f"imp_mode_{user_id}",
+            help="merge keeps existing memories; replace deletes this namespace first.",
+        )
+        if st.button("Import", key=f"imp_run_{user_id}", disabled=uploaded is None):
+            try:
+                result = client.import_user(user_id, json.loads(uploaded.getvalue()), mode=mode)
+                st.success(
+                    f"Imported {result['memories_imported']} memories "
+                    f"({result['memories_skipped']} duplicates skipped), "
+                    f"{result['events_imported']} events, {result['turns_imported']} turns."
+                )
+            except (MemLayerAPIError, ValueError) as exc:
+                st.error(f"Import failed: {exc}")
+
+        if stats is not None:
+            st.markdown("**Delete namespace**")
+            typed = st.text_input(
+                f"Type `{user_id}` to permanently delete all of its memories, history and turns",
+                key=f"ns_confirm_{user_id}",
+            )
+            if st.button(
+                "Delete namespace",
+                key=f"ns_delete_{user_id}",
+                disabled=typed.strip() != user_id,
+            ):
+                try:
+                    res = client.delete_namespace(user_id)
+                    st.session_state["known_users"] = [
+                        u for u in st.session_state.get("known_users", []) if u != user_id
+                    ]
+                    st.session_state["active_user"] = "demo"
+                    st.session_state.pop("user_picker", None)
+                    st.session_state["ns_deleted_msg"] = (
+                        f"Deleted namespace `{user_id}` ({res['deleted_memories']} memories)."
+                    )
+                    st.rerun()
+                except MemLayerAPIError as exc:
+                    st.error(f"Delete failed: {exc}")
+
+
 def _render_inspector_tab(
     client: MemLayerAPIClient,
     api_online: bool,
@@ -398,16 +604,27 @@ def _render_inspector_tab(
         st.warning("Connect to the MemLayer API to inspect memories.")
         return
 
+    deleted_msg = st.session_state.pop("ns_deleted_msg", None)
+    if deleted_msg:
+        st.success(deleted_msg)
+    _render_decay_panel(client, user_id)
+    _render_namespace_panel(client, user_id)
+
     c1, c2, c3, c4 = st.columns([1.4, 1.0, 1.0, 1.6])
     with c1:
         show_inactive = st.toggle(
-            "Show superseded/deleted",
+            "Show inactive (superseded/deleted/archived)",
             value=False,
             key="inspector_show_inactive",
         )
     with c2:
         status_options = ["all", *STATUSES] if show_inactive else ["active"]
-        status_choice = st.selectbox("Status", options=status_options, key="inspector_status")
+        # Keyed by the toggle so switching it resets the filter ("all" when showing inactive).
+        status_choice = st.selectbox(
+            "Status",
+            options=status_options,
+            key=f"inspector_status_{'all' if show_inactive else 'active'}",
+        )
     with c3:
         category_choice = st.selectbox(
             "Category",
@@ -541,6 +758,20 @@ def _render_inspector_tab(
                     st.rerun()
                 except MemLayerAPIError as exc:
                     st.error(f"Update failed: {exc}")
+
+        if mem["status"] == "archived":
+            if st.button(
+                "Restore from archive",
+                key=f"restore_{chosen_id}",
+                type="primary",
+                width="stretch",
+            ):
+                try:
+                    client.restore_memory(user_id, chosen_id)
+                    st.success("Memory restored.")
+                    st.rerun()
+                except MemLayerAPIError as exc:
+                    st.error(f"Restore failed: {exc}")
 
         del_c1, del_c2 = st.columns(2)
         with del_c1:

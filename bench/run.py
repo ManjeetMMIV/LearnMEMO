@@ -19,6 +19,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from bench.baselines import ALL_SYSTEM_NAMES, BenchmarkSystem, get_systems
+from bench.decay_check import render_markdown as render_decay_markdown
+from bench.decay_check import run_check as run_decay_check
 from bench.grade import (
     compute_hit_at_k,
     estimate_cost_usd,
@@ -643,6 +645,15 @@ def run_benchmark(
         prior_runs=prior_runs,
         run_note=note,
     )
+    # Decay check is deterministic (no LLM calls), so it runs with every benchmark.
+    decay_result = run_decay_check(cfg)
+    summary["decay_check_passed"] = decay_result["passed"]
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "decay_check.json").write_text(
+        json.dumps(decay_result, indent=2, default=str), encoding="utf-8"
+    )
+    decay_md = render_decay_markdown(decay_result).replace("# Decay Check", "## Decay Check", 1)
+    report_md = report_md.rstrip("\n") + "\n\n" + decay_md
     (out_dir / "report.md").write_text(report_md, encoding="utf-8")
 
     return out_dir, summary
