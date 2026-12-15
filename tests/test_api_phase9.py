@@ -147,3 +147,25 @@ def test_export_import_over_http(api) -> None:  # type: ignore[no-untyped-def]
     assert client.post("/users/dave/import", json=bad).status_code == 422
     assert client.post("/users/dave/import", params={"mode": "nuke"}, json=data).status_code == 422
     assert client.get("/users/ghost/export").status_code == 404
+
+
+def test_provider_rate_limit_returns_503_with_readable_message(
+    api: tuple[TestClient, MemoryStore, FakeLLM], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx
+    from openai import RateLimitError
+
+    client, _store, llm = api
+
+    def limited(*_args: object, **_kwargs: object) -> None:
+        req = httpx.Request("POST", "https://openrouter.ai/api/v1/embeddings")
+        raise RateLimitError(
+            "free-models-per-day", response=httpx.Response(429, request=req), body=None
+        )
+
+    monkeypatch.setattr(llm, "embed", limited)
+    monkeypatch.setattr(llm, "chat_json", limited)
+    monkeypatch.setattr(llm, "chat_text", limited)
+    res = client.post("/users/u1/chat", json={"session_id": "s", "message": "hi"})
+    assert res.status_code == 503
+    assert "rate-limiting" in res.json()["detail"]

@@ -14,6 +14,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from openai import RateLimitError
 from pydantic import BaseModel, ConfigDict, Field
 
 from memlayer.agent import MemoryAgent
@@ -435,6 +436,19 @@ def create_app(
     @fastapi_app.exception_handler(ValueError)
     async def _value_error_handler(_request: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+    @fastapi_app.exception_handler(RateLimitError)
+    async def _rate_limit_handler(_request: Request, exc: RateLimitError) -> JSONResponse:
+        logger.warning("LLM provider rate limit: %s", exc)
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": (
+                    "The language model provider is rate-limiting requests "
+                    "(free-tier quota reached). Please try again later."
+                )
+            },
+        )
 
     @fastapi_app.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
