@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: memlayer-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: memlayer-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_CHAT_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_EMBED_MODEL
+        value: text-embedding-3-small
+      - key: EMBED_DIM
+        value: "1536"
+      - key: DB_PATH
+        value: /data/memlayer.db
+      - key: CACHE_DIR
+        value: /data/.cache
+      - key: AUTO_SEED_DEMO
+        value: "true"
+      - key: AUTO_SEED_USER
+        value: demo_story
+      - key: MEMLAYER_API_KEY
+        generateValue: true
+
+  - type: web
+    name: memlayer-ui
+    runtime: docker
+    dockerfilePath: ./Dockerfile.ui
+    plan: starter
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: MEMLAYER_API_URL
+        fromService:
+          type: web
+          name: memlayer-api
+          property: hostport
+      - key: MEMLAYER_API_KEY
+        fromService:
+          type: web
+          name: memlayer-api
+          envVarKey: MEMLAYER_API_KEY
+      - key: MEMLAYER_DEFAULT_USER
+        value: demo_story
+      - key: MEMLAYER_LOCK_API_URL
+        value: "true"

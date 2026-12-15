@@ -152,7 +152,14 @@ def test_ui_url_normalization_and_origin_scoping() -> None:
 
 
 def test_deployment_manifests_and_dockerfiles_are_valid() -> None:
-    required = ("Dockerfile", "Dockerfile.ui", "docker-compose.yml", "render.yaml", ".dockerignore")
+    required = (
+        "Dockerfile",
+        "Dockerfile.ui",
+        "docker-compose.yml",
+        "render.yaml",
+        "render.starter.yaml",
+        ".dockerignore",
+    )
     for rel in required:
         assert (ROOT / rel).is_file(), f"Missing deployment file: {rel}"
 
@@ -165,7 +172,16 @@ def test_deployment_manifests_and_dockerfiles_are_valid() -> None:
     assert "/data/memlayer.db" in compose
     assert "MEMLAYER_API_URL: http://api:8000" in compose
 
-    render = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    demo = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    assert "plan: free" in demo
+    assert "dockerfilePath: ./deploy/demo/Dockerfile" in demo
+    assert "OPENAI_API_KEY\n        sync: false" in demo
+    demo_df = (ROOT / "deploy" / "demo" / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY deploy/demo/start.sh" in demo_df
+    start = (ROOT / "deploy" / "demo" / "start.sh").read_bytes()
+    assert b"\r" not in start and b"memlayer.api:app" in start and b"${PORT:-7860}" in start
+
+    render = (ROOT / "render.starter.yaml").read_text(encoding="utf-8")
     assert "mountPath: /data" in render
     assert "healthCheckPath: /health" in render
     assert "generateValue: true" in render

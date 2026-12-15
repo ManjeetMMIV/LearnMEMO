@@ -357,3 +357,122 @@ def test_cache_hits_still_count_toward_all_call_tokens(tmp_path: Path) -> None:
     assert reloaded.raw_chat_calls == 0
     assert reloaded.usage.total_tokens == 0
     assert reloaded.usage.all_total_tokens == billed
+
+
+def test_openrouter_base_url_json_fallback_and_embed_dimensions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created_clients: list[dict[str, object]] = []
+
+    class StubCompletions:
+        def __init__(self) -> None:
+            self.create_kwargs: dict[str, object] = {}
+
+        def parse(self, **kwargs: object) -> SimpleNamespace:
+            import httpx
+
+            req = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+            resp = httpx.Response(400, request=req)
+            raise BadRequestError("json_schema not supported", response=resp, body=None)
+
+        def create(self, **kwargs: object) -> SimpleNamespace:
+            self.create_kwargs = kwargs
+            msg = SimpleNamespace(
+                content='```json\n{"subject": "user", "value": "pune", "confidence": 0.95}\n```',
+                refusal=None,
+            )
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=msg)],
+                usage=SimpleNamespace(prompt_tokens=10, completion_tokens=6),
+            )
+
+    class StubEmbeddings:
+        def __init__(self) -> None:
+            self.last_kwargs: dict[str, object] = {}
+
+        def create(self, **kwargs: object) -> SimpleNamespace:
+            self.last_kwargs = kwargs
+            return SimpleNamespace(
+                data=[SimpleNamespace(index=0, embedding=[3.0, 4.0])],
+                usage=SimpleNamespace(prompt_tokens=4),
+            )
+
+    stub_completions = StubCompletions()
+    stub_embeddings = StubEmbeddings()
+
+    def fake_openai_cls(*, api_key: str, base_url: str | None = None) -> SimpleNamespace:
+        created_clients.append({"api_key": api_key, "base_url": base_url})
+        return SimpleNamespace(
+            chat=SimpleNamespace(completions=stub_completions),
+            embeddings=stub_embeddings,
+        )
+
+    monkeypatch.setattr("memlayer.llm.OpenAI", fake_openai_cls)
+
+    cfg = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        openai_api_key="sk-or-test",
+        openai_base_url="https://openrouter.ai/api/v1",
+        openai_chat_model="meta-llama/llama-3.3-70b-instruct:free",
+        openai_embed_model="baai/bge-m3",
+        openai_embed_api_key="sk-embed-test",
+        openai_embed_base_url="https://openrouter.ai/api/v1",
+        embed_dim=2,
+        cache_dir=tmp_path,
+    )
+    llm = LLM(cfg)
+
+    parsed = llm.chat_json("sys", "user lives in Pune", FactPayload)
+    assert parsed == FactPayload(subject="user", value="pune", confidence=0.95)
+    assert stub_completions.create_kwargs["response_format"] == {"type": "json_object"}
+    assert created_clients[0] == {
+        "api_key": "sk-or-test",
+        "base_url": "https://openrouter.ai/api/v1",
+    }
+
+    vecs = llm.embed(["pune"])
+    assert vecs.shape == (1, 2)
+    assert "dimensions" not in stub_embeddings.last_kwargs
+    assert created_clients[1] == {
+        "api_key": "sk-embed-test",
+        "base_url": "https://openrouter.ai/api/v1",
+    }
+
+
+def test_chat_fallback_models_sent_as_openrouter_routing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[dict[str, object]] = []
+
+    class StubCompletions:
+        def create(self, **kwargs: object) -> SimpleNamespace:
+            seen.append(kwargs)
+            msg = SimpleNamespace(content="hi", refusal=None)
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=msg)],
+                usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1),
+            )
+
+    def fake_openai_cls(*, api_key: str, base_url: str | None = None) -> SimpleNamespace:
+        return SimpleNamespace(chat=SimpleNamespace(completions=StubCompletions()))
+
+    monkeypatch.setattr("memlayer.llm.OpenAI", fake_openai_cls)
+
+    def make(fallbacks: str, sub: str) -> LLM:
+        return LLM(
+            Settings(
+                _env_file=None,  # type: ignore[call-arg]
+                openai_api_key="k",
+                openai_base_url="https://openrouter.ai/api/v1",
+                openai_chat_model="a:free",
+                openai_embed_model="e",
+                openai_chat_fallback_models=fallbacks,
+                cache_dir=tmp_path / sub,
+            )
+        )
+
+    make("", "a").chat_text("sys", "x")
+    assert seen[-1]["extra_body"] is None
+
+    make(" b:free , a:free,c:free ", "b").chat_text("sys", "y")
+    assert seen[-1]["extra_body"] == {"models": ["a:free", "b:free", "c:free"]}

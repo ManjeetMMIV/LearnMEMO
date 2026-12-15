@@ -256,7 +256,7 @@ python -m bench.run --out reports/              # full run (~$0.15 cold, near-fr
 ## Deployment
 
 Ready-to-deploy container definitions and configs are included for **Docker Compose**, **Render**
-([render.yaml](render.yaml)), **Railway** ([railway.toml](railway.toml), [railway.ui.toml](railway.ui.toml)),
+([render.yaml](render.yaml) for a free one-service demo, [render.starter.yaml](render.starter.yaml) for the paid setup), **Railway** ([railway.toml](railway.toml), [railway.ui.toml](railway.ui.toml)),
 and **Fly.io** ([fly.toml](fly.toml), [fly.ui.toml](fly.ui.toml)), with persistent `/data` storage for
 SQLite, automatic first-boot `demo_story` seeding (`AUTO_SEED_DEMO=true`), and optional
 `MEMLAYER_API_KEY` protection. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step setup.

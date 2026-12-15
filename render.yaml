@@ -1,52 +1,25 @@
+# Free one-click deploy: Render dashboard -> New -> Blueprint -> pick this repo.
+# One free web service runs the API (internal) and the Streamlit UI (public).
+# Free services sleep when idle and have no persistent disk: data resets on restart,
+# and the demo user is re-seeded. For the paid two-service setup see render.starter.yaml.
 services:
   - type: web
-    name: memlayer-api
+    name: memlayer-demo
     runtime: docker
-    dockerfilePath: ./Dockerfile
-    plan: starter
-    healthCheckPath: /health
-    disk:
-      name: memlayer-data
-      mountPath: /data
-      sizeGB: 1
+    plan: free
+    dockerfilePath: ./deploy/demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
     envVars:
       - key: OPENAI_API_KEY
         sync: false
+      - key: OPENAI_BASE_URL
+        value: https://openrouter.ai/api/v1
       - key: OPENAI_CHAT_MODEL
-        value: gpt-4o-mini
+        value: nvidia/nemotron-3.5-super-vl:free
+      - key: OPENAI_CHAT_FALLBACK_MODELS
+        value: meta/muse-ember-1.1:free,openrouter/free
       - key: OPENAI_EMBED_MODEL
-        value: text-embedding-3-small
+        value: nvidia/nemotron-3.5-embed-8b:free
       - key: EMBED_DIM
-        value: "1536"
-      - key: DB_PATH
-        value: /data/memlayer.db
-      - key: CACHE_DIR
-        value: /data/.cache
-      - key: AUTO_SEED_DEMO
-        value: "true"
-      - key: AUTO_SEED_USER
-        value: demo_story
-      - key: MEMLAYER_API_KEY
-        generateValue: true
-
-  - type: web
-    name: memlayer-ui
-    runtime: docker
-    dockerfilePath: ./Dockerfile.ui
-    plan: starter
-    healthCheckPath: /_stcore/health
-    envVars:
-      - key: MEMLAYER_API_URL
-        fromService:
-          type: web
-          name: memlayer-api
-          property: hostport
-      - key: MEMLAYER_API_KEY
-        fromService:
-          type: web
-          name: memlayer-api
-          envVarKey: MEMLAYER_API_KEY
-      - key: MEMLAYER_DEFAULT_USER
-        value: demo_story
-      - key: MEMLAYER_LOCK_API_URL
-        value: "true"
+        value: "4096"

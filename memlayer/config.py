@@ -18,8 +18,14 @@ class Settings(BaseSettings):
     )
 
     openai_api_key: str = ""
+    openai_base_url: str = ""
     openai_chat_model: str = ""
+    # Optional comma-separated fallback models (OpenRouter "models" routing):
+    # tried in order when the primary model is rate-limited or unavailable.
+    openai_chat_fallback_models: str = ""
     openai_embed_model: str = ""
+    openai_embed_api_key: str = ""
+    openai_embed_base_url: str = ""
     db_path: Path = Path("memlayer.db")
     cache_dir: Path = Path(".cache")
     embed_dim: int = Field(default=1536, ge=1)

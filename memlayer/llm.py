@@ -16,6 +16,7 @@ import numpy as np
 from openai import (
     APIConnectionError,
     APIStatusError,
+    BadRequestError,
     InternalServerError,
     OpenAI,
     RateLimitError,
@@ -394,6 +395,7 @@ class LLM(BaseLLM):
         )
         self._settings = cfg
         self._client = client
+        self._embed_client: OpenAI | None = None
         self._max_attempts = max_attempts
         self._retry_initial_wait = retry_initial_wait
         self._retry_max_wait = retry_max_wait
@@ -404,8 +406,35 @@ class LLM(BaseLLM):
                 raise ValueError(
                     "OPENAI_API_KEY must be configured before making OpenAI API calls."
                 )
-            self._client = OpenAI(api_key=self._settings.openai_api_key)
+            base_url = self._settings.openai_base_url.strip() or None
+            self._client = OpenAI(api_key=self._settings.openai_api_key, base_url=base_url)
         return self._client
+
+    def _get_embed_client(self) -> OpenAI:
+        custom_key = self._settings.openai_embed_api_key.strip()
+        custom_url = self._settings.openai_embed_base_url.strip()
+        if not custom_key and not custom_url:
+            return self._get_client()
+        if self._embed_client is None:
+            api_key = custom_key or self._settings.openai_api_key
+            if not api_key:
+                raise ValueError(
+                    "OPENAI_API_KEY or OPENAI_EMBED_API_KEY must be configured for embeddings."
+                )
+            base_url = custom_url or self._settings.openai_base_url.strip() or None
+            self._embed_client = OpenAI(api_key=api_key, base_url=base_url)
+        return self._embed_client
+
+    def _chat_extra_body(self) -> dict[str, Any] | None:
+        """OpenRouter fallback routing: primary model first, then configured fallbacks."""
+        fallbacks = [
+            m.strip()
+            for m in self._settings.openai_chat_fallback_models.split(",")
+            if m.strip() and m.strip() != self.chat_model
+        ]
+        if not fallbacks:
+            return None
+        return {"models": [self.chat_model, *fallbacks]}
 
     def _run_with_retry(self, fn: Any) -> Any:
         retrying = retry(
@@ -420,24 +449,86 @@ class LLM(BaseLLM):
         )
         return retrying(fn)()
 
+    @staticmethod
+    def _strip_json_fences(raw: str) -> str:
+        text = raw.strip()
+        if text.startswith("```"):
+            lines = text.splitlines()
+            if lines and lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+            text = "\n".join(lines).strip()
+        return text
+
+    def _raw_chat_json_fallback(
+        self, client: OpenAI, system: str, user: str, schema: type[T]
+    ) -> tuple[T, int, int]:
+        schema_json = json.dumps(schema.model_json_schema(), ensure_ascii=False)
+        fallback_sys = (
+            f"{system}\n\n"
+            "Return ONLY valid JSON matching this JSON schema (no markdown fences):\n"
+            f"{schema_json}"
+        )
+        messages = [
+            {"role": "system", "content": fallback_sys},
+            {"role": "user", "content": user},
+        ]
+        response = self._run_with_retry(
+            lambda: client.chat.completions.create(
+                model=self.chat_model,
+                messages=messages,  # type: ignore[arg-type]
+                response_format={"type": "json_object"},
+                temperature=0,
+                extra_body=self._chat_extra_body(),
+            )
+        )
+        content = self._strip_json_fences(response.choices[0].message.content or "")
+        parsed = schema.model_validate_json(content)
+        usage = response.usage
+        prompt_tokens = usage.prompt_tokens if usage is not None else 0
+        completion_tokens = usage.completion_tokens if usage is not None else 0
+        return parsed, prompt_tokens, completion_tokens
+
     def _raw_chat_json(self, system: str, user: str, schema: type[T]) -> tuple[T, int, int]:
         client = self._get_client()
         messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ]
-        response = self._run_with_retry(
-            lambda: client.chat.completions.parse(
-                model=self.chat_model,
-                messages=messages,  # type: ignore[arg-type]
-                response_format=schema,
-                temperature=0,
+        use_custom_base = bool(self._settings.openai_base_url.strip())
+        try:
+            response = self._run_with_retry(
+                lambda: client.chat.completions.parse(
+                    model=self.chat_model,
+                    messages=messages,  # type: ignore[arg-type]
+                    response_format=schema,
+                    temperature=0,
+                    extra_body=self._chat_extra_body(),
+                )
             )
-        )
+        except BadRequestError:
+            if not use_custom_base:
+                raise
+            return self._raw_chat_json_fallback(client, system, user, schema)
+        except APIStatusError as exc:
+            if not use_custom_base or exc.status_code not in (400, 422):
+                raise
+            return self._raw_chat_json_fallback(client, system, user, schema)
+
         message = response.choices[0].message
         if message.refusal:
             raise RuntimeError(f"OpenAI refused structured response: {message.refusal}")
         if message.parsed is None:
+            if use_custom_base and message.content:
+                cleaned = self._strip_json_fences(message.content)
+                parsed = schema.model_validate_json(cleaned)
+                usage = response.usage
+                return (
+                    parsed,
+                    usage.prompt_tokens if usage is not None else 0,
+                    usage.completion_tokens if usage is not None else 0,
+                )
             raise RuntimeError("OpenAI returned no parsed structured response.")
 
         usage = response.usage
@@ -456,6 +547,7 @@ class LLM(BaseLLM):
                 model=self.chat_model,
                 messages=messages,  # type: ignore[arg-type]
                 temperature=0,
+                extra_body=self._chat_extra_body(),
             )
         )
         message = response.choices[0].message
@@ -469,12 +561,12 @@ class LLM(BaseLLM):
         return text, prompt_tokens, completion_tokens
 
     def _raw_embed_batch(self, texts: list[str]) -> tuple[Sequence[Sequence[float]], int]:
-        client = self._get_client()
+        client = self._get_embed_client()
         kwargs: dict[str, Any] = {
             "model": self.embed_model,
             "input": texts,
         }
-        if "ada-002" not in self.embed_model:
+        if "text-embedding-3" in self.embed_model:
             kwargs["dimensions"] = self.embed_dim
 
         response = self._run_with_retry(lambda: client.embeddings.create(**kwargs))

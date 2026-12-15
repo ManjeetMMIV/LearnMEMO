@@ -14,9 +14,11 @@ MemLayer deploys as two HTTP-coupled container services:
 ## Shared Production Environment Variables
 
 ### API Service
-- `OPENAI_API_KEY`: your OpenAI key (required)
-- `OPENAI_CHAT_MODEL`: `gpt-4o-mini`
-- `OPENAI_EMBED_MODEL`: `text-embedding-3-small`
+- `OPENAI_API_KEY`: your OpenAI or OpenRouter key (required)
+- `OPENAI_BASE_URL`: optional OpenAI-compatible base URL (for OpenRouter, set `https://openrouter.ai/api/v1`)
+- `OPENAI_CHAT_MODEL`: `gpt-4o-mini` (or on OpenRouter: `openai/gpt-4o-mini`, `google/gemini-2.0-flash-001`, or a `:free` model)
+- `OPENAI_EMBED_MODEL`: `text-embedding-3-small` (or on OpenRouter: `openai/text-embedding-3-small`)
+- `OPENAI_EMBED_API_KEY` / `OPENAI_EMBED_BASE_URL`: optional separate credentials if you want to mix chat and embedding providers
 - `EMBED_DIM`: `1536`
 - `DB_PATH`: `/data/memlayer.db`
 - `CACHE_DIR`: `/data/.cache`
@@ -46,9 +48,24 @@ docker compose up --build
 
 ---
 
-## 2. Deploy on Render (1-Click Blueprint via `render.yaml`)
+## 0. Quickest: free single-container demo on Render (`render.yaml`)
 
-[render.yaml](../render.yaml) configures both services together:
+[render.yaml](../render.yaml) deploys one **free** web service from
+[deploy/demo/Dockerfile](../deploy/demo/Dockerfile): the API runs inside the container and the
+Streamlit UI is public. It uses free OpenRouter models (with fallbacks for rate limits).
+
+1. Render dashboard → **New** → **Blueprint** → pick this GitHub repo.
+2. When asked, paste your OpenRouter key into `OPENAI_API_KEY`, then **Apply**.
+3. Open the `memlayer-demo` URL once the build finishes (first build takes a few minutes).
+
+Free services sleep after ~15 minutes idle (first request then takes ~1 minute) and have no
+persistent disk, so memories reset on each restart and `demo_story` is re-seeded. The same image
+also runs on Hugging Face Spaces via [scripts/deploy_hf.py](../scripts/deploy_hf.py).
+
+## 2. Deploy on Render, paid two-service setup (`render.starter.yaml`)
+
+[render.starter.yaml](../render.starter.yaml) configures both services together (in the Render
+dashboard choose **New → Blueprint** and set the blueprint path to `render.starter.yaml`):
 - `memlayer-api` (`starter` plan required for the 1 GB `/data` persistent disk, `healthCheckPath: /health`, auto-generated `MEMLAYER_API_KEY`, `AUTO_SEED_DEMO=true`)
 - `memlayer-ui` automatically wired to `memlayer-api`'s private `hostport` and shared `MEMLAYER_API_KEY`
 
@@ -58,7 +75,7 @@ docker compose up --build
 3. Render prompts for `OPENAI_API_KEY` (`sync: false`). Paste your key and click **Apply**.
 4. Wait ~1–2 minutes for both services to pass `/health` and `/_stcore/health`, then open the `memlayer-ui` URL.
 
-*(Note: If you want `memlayer-ui` on Render's free tier, change its `plan: starter` to `plan: free` in `render.yaml`; the API service must stay on `starter` to retain `/data` across deploys.)*
+*(Note: If you want `memlayer-ui` on Render's free tier, change its `plan: starter` to `plan: free` in `render.starter.yaml`; the API service must stay on `starter` to retain `/data` across deploys.)*
 
 ---
 
