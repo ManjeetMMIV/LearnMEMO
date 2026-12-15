@@ -43,18 +43,20 @@ for p in "$API_PORT" "$UI_PORT"; do
   fi
 done
 
-wait_http() {  # url seconds
-  "$PY" - "$1" "$2" <<'EOF'
-import sys, time, urllib.request
-url, deadline = sys.argv[1], time.time() + float(sys.argv[2])
-while time.time() < deadline:
-    try:
-        if urllib.request.urlopen(url, timeout=2).status == 200:
-            sys.exit(0)
-    except Exception:
-        time.sleep(0.5)
-sys.exit(1)
-EOF
+http_ok() {  # url -> exit 0 if it answers 200 (bypasses any system proxy)
+  "$PY" -c "import sys,urllib.request as u; o=u.build_opener(u.ProxyHandler({})); sys.exit(0 if o.open(sys.argv[1], timeout=2).status == 200 else 1)" "$1" 2>/dev/null
+}
+
+wait_http() {  # url seconds pid -- the first start in a fresh env can take a minute
+  local end=$((SECONDS + $2))
+  while [ "$SECONDS" -lt "$end" ]; do
+    kill -0 "$3" 2>/dev/null || { echo; return 1; }  # process died
+    if http_ok "$1"; then echo; return 0; fi
+    printf '.'
+    sleep 1
+  done
+  echo
+  return 1
 }
 
 export MEMLAYER_API_URL="http://127.0.0.1:${API_PORT}"
@@ -67,7 +69,7 @@ trap cleanup EXIT INT TERM
 step "Starting API on $MEMLAYER_API_URL"
 "$PY" -m uvicorn memlayer.api:app --port "$API_PORT" >api.log 2>api.err.log &
 API_PID=$!
-wait_http "$MEMLAYER_API_URL/health" 60 || { echo "API did not start; see api.err.log"; exit 1; }
+wait_http "$MEMLAYER_API_URL/health" 180 "$API_PID" || { echo; tail -20 api.err.log; echo "API did not start; see api.err.log"; exit 1; }
 
 # 5. Seed
 if [ "$SEED" = 1 ]; then
