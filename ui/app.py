@@ -257,10 +257,11 @@ def _get_client(api_url: str) -> MemLayerAPIClient:
 
 
 def _init_session_state() -> None:
+    default_user = os.getenv("MEMLAYER_DEFAULT_USER", "demo").strip() or "demo"
     if "known_users" not in st.session_state:
-        st.session_state["known_users"] = ["demo"]
+        st.session_state["known_users"] = [default_user]
     if "active_user" not in st.session_state:
-        st.session_state["active_user"] = "demo"
+        st.session_state["active_user"] = default_user
     if "session_counter" not in st.session_state:
         st.session_state["session_counter"] = 1
     if "active_session" not in st.session_state:
