@@ -215,22 +215,27 @@ def load_latest_benchmark_report(
     if not root.exists():
         return None
 
-    candidates = [
-        p
-        for p in [*root.glob("*.json"), *root.glob("*/summary.json"), *root.glob("*/*.json")]
-        if p.is_file()
-    ]
-    if not candidates:
+    # Only benchmark summaries count (they have a "systems" table); other JSON written next to
+    # them, such as decay_check.json, is ignored. Order by the run timestamp recorded in the
+    # summary, since file times are meaningless after a fresh git clone.
+    reports: list[tuple[tuple[str, float, str], Path, dict[str, Any]]] = []
+    seen: set[Path] = set()
+    for path in [*root.glob("*.json"), *root.glob("*/summary.json"), *root.glob("*/*.json")]:
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict) or not isinstance(data.get("systems"), dict):
+            continue
+        key = (str(data.get("timestamp", "")), path.stat().st_mtime, path.as_posix())
+        reports.append((key, path, data))
+    if not reports:
         return None
 
-    newest = max(candidates, key=lambda p: (p.stat().st_mtime, p.as_posix()))
-    try:
-        data = json.loads(newest.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not isinstance(data, dict):
-        return None
-
+    _key, newest, data = max(reports, key=lambda item: item[0])
     chart_dir = newest.parent
     pngs = sorted(chart_dir.glob("*.png"))
     return newest, data, pngs
@@ -257,10 +262,11 @@ def _get_client(api_url: str) -> MemLayerAPIClient:
 
 
 def _init_session_state() -> None:
+    default_user = os.getenv("MEMLAYER_DEFAULT_USER", "demo").strip() or "demo"
     if "known_users" not in st.session_state:
-        st.session_state["known_users"] = ["demo"]
+        st.session_state["known_users"] = [default_user]
     if "active_user" not in st.session_state:
-        st.session_state["active_user"] = "demo"
+        st.session_state["active_user"] = default_user
     if "session_counter" not in st.session_state:
         st.session_state["session_counter"] = 1
     if "active_session" not in st.session_state:
