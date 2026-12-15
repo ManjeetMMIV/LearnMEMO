@@ -36,14 +36,25 @@ function Test-PortFree([int]$port) {
     }
 }
 
-function Wait-Http([string]$url, [int]$seconds) {
+function Wait-Http([string]$url, [int]$seconds, $proc, [string]$errLog) {
+    # The first start in a fresh environment can take a minute (cold imports), so be patient,
+    # but fail at once if the process died.
     $deadline = (Get-Date).AddSeconds($seconds)
     while ((Get-Date) -lt $deadline) {
+        if ($proc -and $proc.HasExited) {
+            Write-Host ""
+            if (Test-Path $errLog) { Get-Content $errLog -Tail 20 | Write-Host }
+            return $false
+        }
         try {
             $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 2
-            if ($r.StatusCode -eq 200) { return $true }
-        } catch { Start-Sleep -Milliseconds 500 }
+            if ($r.StatusCode -eq 200) { Write-Host ""; return $true }
+        } catch {
+            Write-Host -NoNewline "."
+            Start-Sleep -Seconds 1
+        }
     }
+    Write-Host ""
     return $false
 }
 
@@ -93,7 +104,7 @@ try {
     Write-Step "Starting API on $apiUrl"
     $api = Start-Process -FilePath $py -ArgumentList @("-m", "uvicorn", "memlayer.api:app", "--port", "$ApiPort") `
         -PassThru -NoNewWindow -RedirectStandardOutput "api.log" -RedirectStandardError "api.err.log"
-    if (-not (Wait-Http "$apiUrl/health" 60)) { throw "API did not start; see api.err.log" }
+    if (-not (Wait-Http "$apiUrl/health" 180 $api "api.err.log")) { throw "API did not start; see api.err.log" }
 
     # 5. Seed
     if (-not $NoSeed) {
@@ -109,7 +120,7 @@ try {
         "--server.port", "$UiPort", "--server.headless", "true",
         "--browser.gatherUsageStats", "false"
     ) -PassThru -NoNewWindow -RedirectStandardOutput "ui.log" -RedirectStandardError "ui.err.log"
-    if (-not (Wait-Http "$uiUrl/_stcore/health" 60)) { throw "UI did not start; see ui.err.log" }
+    if (-not (Wait-Http "$uiUrl/_stcore/health" 180 $ui "ui.err.log")) { throw "UI did not start; see ui.err.log" }
 
     if (-not $NoBrowser) { Start-Process $uiUrl }
     Write-Host ""
