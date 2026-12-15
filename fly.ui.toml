@@ -1,0 +1,30 @@
+# Fly.io configuration for the MemLayer Streamlit frontend service.
+# Assign your own unique app name during `fly launch --config fly.ui.toml --copy-config --no-deploy`.
+
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile.ui"
+
+[env]
+  PORT = "8501"
+  MEMLAYER_DEFAULT_USER = "demo_story"
+  MEMLAYER_LOCK_API_URL = "true"
+
+[http_service]
+  internal_port = 8501
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/_stcore/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

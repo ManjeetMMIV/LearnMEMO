@@ -1,0 +1,49 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8000"
+      DB_PATH: /data/memlayer.db
+      CACHE_DIR: /data/.cache
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      OPENAI_EMBED_MODEL: ${OPENAI_EMBED_MODEL:-text-embedding-3-small}
+      EMBED_DIM: ${EMBED_DIM:-1536}
+      AUTO_SEED_DEMO: ${AUTO_SEED_DEMO:-true}
+      AUTO_SEED_USER: ${AUTO_SEED_USER:-demo_story}
+      MEMLAYER_API_KEY: ${MEMLAYER_API_KEY:-}
+    volumes:
+      - memlayer_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports:
+      - "8501:8501"
+    environment:
+      PORT: "8501"
+      MEMLAYER_API_URL: http://api:8000
+      MEMLAYER_API_KEY: ${MEMLAYER_API_KEY:-}
+      MEMLAYER_DEFAULT_USER: ${MEMLAYER_DEFAULT_USER:-demo_story}
+      MEMLAYER_LOCK_API_URL: ${MEMLAYER_LOCK_API_URL:-true}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  memlayer_data:

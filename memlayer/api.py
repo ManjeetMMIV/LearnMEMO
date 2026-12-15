@@ -2,20 +2,24 @@
 
 from __future__ import annotations
 
+import logging
+import secrets
 import threading
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from memlayer.agent import MemoryAgent
 from memlayer.config import Settings, get_settings
 from memlayer.decay import restore_memory, run_decay
+from memlayer.demo_data import seed_demo_store
 from memlayer.llm import LLM, LLMProtocol
 from memlayer.models import (
     DecayReport,
@@ -273,6 +277,21 @@ def _get_runtime(request: Request) -> _Runtime:
 RuntimeDep = Annotated[_Runtime, Depends(_get_runtime)]
 
 
+_PUBLIC_PATHS = frozenset(
+    {"/health", "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
+)
+
+
+def _extract_api_key(request: Request) -> str:
+    header_key = request.headers.get("x-api-key", "").strip()
+    if header_key:
+        return header_key
+    auth_header = request.headers.get("authorization", "").strip()
+    if auth_header.lower().startswith("bearer "):
+        return auth_header[7:].strip()
+    return ""
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -281,7 +300,9 @@ def create_app(
     llm: LLMProtocol | None = None,
 ) -> FastAPI:
     """Create and configure the MemLayer FastAPI application."""
+    logger = logging.getLogger("memlayer.api")
     init_lock = threading.Lock()
+    seed_stop = threading.Event()
 
     def _build_runtime() -> _Runtime:
         cfg = settings if settings is not None else get_settings()
@@ -324,9 +345,41 @@ def create_app(
     @asynccontextmanager
     async def lifespan(fastapi_app: FastAPI) -> AsyncIterator[None]:
         runtime = _ensure_runtime(fastapi_app)
+        seed_thread: threading.Thread | None = None
+        if runtime.settings.auto_seed_demo and not runtime.store.list_users():
+            needs_openai_key = isinstance(runtime.llm, LLM) and (
+                not runtime.settings.openai_api_key.strip()
+                or runtime.settings.openai_api_key.strip() == "your-openai-api-key-here"
+            )
+            if needs_openai_key:
+                logger.warning("AUTO_SEED_DEMO skipped: OPENAI_API_KEY is not configured.")
+            else:
+                def _run_seed() -> None:
+                    try:
+                        seed_demo_store(
+                            runtime.store,
+                            vector_index=runtime.vector_index,
+                            llm=runtime.llm,
+                            settings=runtime.settings,
+                            user_id=runtime.settings.auto_seed_user,
+                            reset=False,
+                            stop_event=seed_stop,
+                        )
+                    except Exception:
+                        logger.exception("Background demo auto-seed failed.")
+
+                seed_thread = threading.Thread(
+                    target=_run_seed,
+                    name="memlayer-auto-seed",
+                    daemon=True,
+                )
+                seed_thread.start()
         try:
             yield
         finally:
+            seed_stop.set()
+            if seed_thread is not None and seed_thread.is_alive():
+                seed_thread.join()
             runtime.agent.close(wait=True)
             if runtime.owns_store:
                 runtime.store.close()
@@ -339,6 +392,40 @@ def create_app(
         lifespan=lifespan,
     )
     fastapi_app.state.ensure_runtime = _ensure_runtime
+
+    @fastapi_app.middleware("http")
+    async def _require_api_key(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        runtime = _ensure_runtime(request.app)
+        expected_key = runtime.settings.memlayer_api_key.strip()
+        if (
+            expected_key
+            and request.method != "OPTIONS"
+            and request.url.path not in _PUBLIC_PATHS
+        ):
+            provided = _extract_api_key(request)
+            if not provided or not secrets.compare_digest(provided, expected_key):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Invalid or missing API key."},
+                )
+        return await call_next(request)
+
+    cors_raw = (
+        settings.cors_origins if settings is not None else get_settings().cors_origins
+    ).strip()
+    if cors_raw:
+        origins = [origin.strip() for origin in cors_raw.split(",") if origin.strip()]
+        if origins:
+            fastapi_app.add_middleware(
+                CORSMiddleware,
+                allow_origins=origins,
+                allow_credentials=("*" not in origins),
+                allow_methods=["*"],
+                allow_headers=["*"],
+            )
 
     @fastapi_app.exception_handler(MemoryNotFoundError)
     @fastapi_app.exception_handler(NamespaceError)

@@ -7,6 +7,7 @@ import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 import streamlit as st
@@ -24,18 +25,46 @@ STATUSES = ("active", "superseded", "deleted", "archived")
 
 _ACTION_COLORS = {
     "ADD": "green",
+    "ACTIVE": "green",
     "UPDATE": "blue",
     "SUPERSEDE": "orange",
+    "SUPERSEDED": "orange",
     "DELETE": "red",
+    "DELETED": "red",
     "NOOP": "gray",
     "EDIT": "blue",
     "ARCHIVE": "violet",
+    "ARCHIVED": "violet",
     "RESTORE": "green",
 }
+_STARTER_PROMPTS = (
+    "Where do I live and work right now?",
+    "Where did I live before Pune?",
+    "I switched my editor from VS Code to Neovim.",
+)
 
 
 class MemLayerAPIError(RuntimeError):
     """Raised when an HTTP call to the MemLayer API fails."""
+
+
+def _normalize_api_url(raw_url: str) -> str:
+    cleaned = raw_url.strip().rstrip("/")
+    if not cleaned:
+        return "http://127.0.0.1:8000"
+    if "://" not in cleaned:
+        return f"http://{cleaned}"
+    return cleaned
+
+
+def _same_origin(url_a: str, url_b: str) -> bool:
+    pa = urlparse(_normalize_api_url(url_a))
+    pb = urlparse(_normalize_api_url(url_b))
+    return (
+        pa.scheme.lower() == pb.scheme.lower()
+        and pa.netloc.lower() == pb.netloc.lower()
+        and pa.path.rstrip("/") == pb.path.rstrip("/")
+    )
 
 
 class MemLayerAPIClient:
@@ -45,15 +74,26 @@ class MemLayerAPIClient:
         self,
         base_url: str = "http://127.0.0.1:8000",
         *,
+        api_key: str | None = None,
         http_client: Any | None = None,
         timeout: float = 30.0,
     ) -> None:
-        self.base_url = base_url.rstrip("/")
+        self.base_url = _normalize_api_url(base_url)
+        resolved_key = (
+            os.getenv("MEMLAYER_API_KEY", "") if api_key is None else api_key
+        ).strip()
+        self.api_key = resolved_key
         self._owns_client = http_client is None
+        headers = {"X-API-Key": self.api_key} if self.api_key else None
         self._client = (
             http_client
             if http_client is not None
-            else httpx.Client(base_url=self.base_url, timeout=timeout, trust_env=False)
+            else httpx.Client(
+                base_url=self.base_url,
+                headers=headers,
+                timeout=timeout,
+                trust_env=False,
+            )
         )
 
     def close(self) -> None:
@@ -254,11 +294,11 @@ def _extract_benchmark_rows(report_data: dict[str, Any]) -> list[dict[str, Any]]
     return []
 
 
-def _get_client(api_url: str) -> MemLayerAPIClient:
+def _get_client(api_url: str, api_key: str = "") -> MemLayerAPIClient:
     override = st.session_state.get("api_client_override")
     if override is not None:
         return override  # type: ignore[return-value]
-    return MemLayerAPIClient(api_url)
+    return MemLayerAPIClient(api_url, api_key=api_key)
 
 
 def _init_session_state() -> None:
@@ -279,10 +319,38 @@ def _render_sidebar() -> tuple[MemLayerAPIClient, bool, str, str]:
     with st.sidebar:
         st.title("MemLayer")
         st.caption("Agent Memory Inspector & Demo")
+        st.divider()
+        st.caption("CONNECTION")
 
-        default_url = os.getenv("MEMLAYER_API_URL", "http://127.0.0.1:8000")
-        api_url = st.text_input("API URL", value=default_url, key="api_url_input")
-        client = _get_client(api_url)
+        default_url = _normalize_api_url(os.getenv("MEMLAYER_API_URL", "http://127.0.0.1:8000"))
+        lock_api_url = os.getenv("MEMLAYER_LOCK_API_URL", "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+        server_key = os.getenv("MEMLAYER_API_KEY", "").strip()
+        if lock_api_url:
+            api_url = default_url
+            st.caption("Connected to configured backend API")
+        else:
+            api_url = _normalize_api_url(
+                st.text_input("API URL", value=default_url, key="api_url_input")
+            )
+
+        # Scope the server-side MEMLAYER_API_KEY strictly to the configured default backend URL
+        # so editing the URL in a shared browser session can never forward the secret elsewhere.
+        using_server_target = _same_origin(api_url, default_url)
+        if using_server_target and server_key:
+            effective_key = server_key
+        else:
+            effective_key = st.text_input(
+                "API Key (if protected)",
+                value="",
+                type="password",
+                key="manual_api_key_input",
+            ).strip()
+
+        client = _get_client(api_url, api_key=effective_key)
 
         api_online = False
         try:
@@ -300,8 +368,11 @@ def _render_sidebar() -> tuple[MemLayerAPIClient, bool, str, str]:
         if api_online:
             try:
                 remote_users = client.list_users()
-            except MemLayerAPIError:
+            except MemLayerAPIError as exc:
                 remote_users = []
+                if "HTTP 401" in str(exc):
+                    api_online = False
+                    st.warning("API requires a valid key — set `MEMLAYER_API_KEY` or enter it.")
 
         merged_users = list(
             dict.fromkeys([*remote_users, *st.session_state["known_users"], "demo"])
@@ -313,6 +384,8 @@ def _render_sidebar() -> tuple[MemLayerAPIClient, bool, str, str]:
             current_user = merged_users[0]
             st.session_state["active_user"] = current_user
 
+        st.divider()
+        st.caption("NAMESPACE")
         selected_user = st.selectbox(
             "User namespace",
             options=merged_users,
@@ -333,6 +406,7 @@ def _render_sidebar() -> tuple[MemLayerAPIClient, bool, str, str]:
                     st.rerun()
 
         st.divider()
+        st.caption("CHAT SESSION")
         session_id = st.text_input(
             "Chat session ID",
             value=st.session_state["active_session"],
@@ -358,18 +432,25 @@ def _render_assistant_extras(
             for item in memories_used:
                 mem = item.get("memory", {})
                 scores = item.get("scores", {})
-                status = mem.get("status", "active")
-                category = mem.get("category", "other")
-                statement = mem.get("statement", "")
-                score_val = float(item.get("score", 0.0))
-                status_tag = f" [{status}]" if status != "active" else ""
-                st.markdown(
-                    f"- **[{category}]{status_tag}** {statement} "
-                    f"(`score={score_val:.3f}` | sim={scores.get('similarity', 0.0):.2f}, "
-                    f"rec={scores.get('recency', 0.0):.2f}, "
-                    f"imp={scores.get('importance', 0.0):.2f}, "
-                    f"kw={scores.get('keyword', 0.0):.2f})"
-                )
+                status = str(mem.get("status", "active"))
+                category = str(mem.get("category", "other"))
+                statement = str(mem.get("statement", ""))
+                valid_from = str(mem.get("valid_from", ""))[:10]
+                score_val = min(max(float(item.get("score", 0.0)), 0.0), 1.0)
+                with st.container(border=True):
+                    badge = f"{_badge_md(status)} " if status != "active" else ""
+                    date_note = f" *(as of {valid_from})*" if valid_from else ""
+                    st.markdown(f"{badge}**[{category}]** {statement}{date_note}")
+                    st.progress(
+                        score_val,
+                        text=(
+                            f"Score {score_val:.3f}  |  "
+                            f"sim {scores.get('similarity', 0.0):.2f} · "
+                            f"rec {scores.get('recency', 0.0):.2f} · "
+                            f"imp {scores.get('importance', 0.0):.2f} · "
+                            f"kw {scores.get('keyword', 0.0):.2f}"
+                        ),
+                    )
 
     with st.expander(f"Memory changes ({len(ingest_actions)})", expanded=bool(ingest_actions)):
         if not ingest_actions:
@@ -382,34 +463,21 @@ def _render_assistant_extras(
                 val = fact.get("value", "")
                 reason = act.get("reason", "")
                 target = act.get("target_id")
-                target_note = f" (target `{target[:8]}`)" if target else ""
-                st.markdown(
-                    f"- {_badge_md(action_name)} `{slot}` = `{val}`{target_note} — {reason}"
-                )
+                target_note = f" · target `{target[:8]}`" if target else ""
+                with st.container(border=True):
+                    st.markdown(f"{_badge_md(action_name)} `{slot}` = `{val}`{target_note}")
+                    if reason:
+                        st.caption(reason)
 
 
-def _render_chat_tab(
+def _submit_chat_turn(
     client: MemLayerAPIClient,
     api_online: bool,
     user_id: str,
     session_id: str,
+    prompt: str,
+    history: list[dict[str, Any]],
 ) -> None:
-    st.subheader(f"Chat with `{user_id}`")
-    history: list[dict[str, Any]] = st.session_state["chat_history"].setdefault(user_id, [])
-
-    for msg in history:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-            if msg["role"] == "assistant":
-                _render_assistant_extras(
-                    msg.get("memories_used", []),
-                    msg.get("ingest_actions", []),
-                )
-
-    prompt = st.chat_input("Say something (e.g. 'I live in Mumbai' then 'I moved to Pune')...")
-    if not prompt:
-        return
-
     if not api_online:
         st.error("Cannot send message while the API is offline.")
         return
@@ -440,6 +508,51 @@ def _render_chat_tab(
             "ingest_actions": ingest_actions,
         }
     )
+
+
+def _render_chat_tab(
+    client: MemLayerAPIClient,
+    api_online: bool,
+    user_id: str,
+    session_id: str,
+) -> None:
+    st.subheader(f"Chat with `{user_id}`")
+    history: list[dict[str, Any]] = st.session_state["chat_history"].setdefault(user_id, [])
+
+    selected_starter: str | None = None
+    if not history:
+        with st.container(border=True):
+            st.markdown(
+                "**Try a turn or question below.** Watch recalled memories and live "
+                "reconciliation actions (`ADD`, `SUPERSEDE`, `UPDATE`, `DELETE`) appear "
+                "under every reply."
+            )
+            cols = st.columns(len(_STARTER_PROMPTS))
+            for idx, (col, sample) in enumerate(zip(cols, _STARTER_PROMPTS, strict=True)):
+                with col:
+                    if st.button(
+                        sample,
+                        key=f"chat_starter_{user_id}_{idx}",
+                        disabled=not api_online,
+                        width="stretch",
+                    ):
+                        selected_starter = sample
+
+    for msg in history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg["role"] == "assistant":
+                _render_assistant_extras(
+                    msg.get("memories_used", []),
+                    msg.get("ingest_actions", []),
+                )
+
+    prompt = st.chat_input("Say something (e.g. 'I live in Mumbai' then 'I moved to Pune')...")
+    active_prompt = prompt or selected_starter
+    if not active_prompt:
+        return
+
+    _submit_chat_turn(client, api_online, user_id, session_id, active_prompt, history)
 
 
 def _render_decay_panel(client: MemLayerAPIClient, user_id: str) -> None:
@@ -503,14 +616,21 @@ def _render_decay_panel(client: MemLayerAPIClient, user_id: str) -> None:
             )
 
 
-def _render_namespace_panel(client: MemLayerAPIClient, user_id: str) -> None:
+def _fetch_namespace_stats(client: MemLayerAPIClient, user_id: str) -> dict[str, Any] | None:
+    try:
+        if user_id in client.list_users():
+            return client.get_stats(user_id)
+    except MemLayerAPIError as exc:
+        st.error(f"Failed to load namespace stats: {exc}")
+    return None
+
+
+def _render_namespace_panel(
+    client: MemLayerAPIClient,
+    user_id: str,
+    stats: dict[str, Any] | None,
+) -> None:
     with st.expander("Namespace: stats, export / import, delete", expanded=False):
-        stats: dict[str, Any] | None = None
-        try:
-            if user_id in client.list_users():
-                stats = client.get_stats(user_id)
-        except MemLayerAPIError as exc:
-            st.error(f"Failed to load namespace stats: {exc}")
         if stats is None:
             st.info("This namespace has no data yet. You can import an export file into it.")
         else:
@@ -613,8 +733,23 @@ def _render_inspector_tab(
     deleted_msg = st.session_state.pop("ns_deleted_msg", None)
     if deleted_msg:
         st.success(deleted_msg)
+
+    stats = _fetch_namespace_stats(client, user_id)
+    if stats is not None:
+        by_status = stats.get("by_status", {})
+        inactive = (
+            by_status.get("superseded", 0)
+            + by_status.get("archived", 0)
+            + by_status.get("deleted", 0)
+        )
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Active", by_status.get("active", 0), border=True)
+        k2.metric("Superseded", by_status.get("superseded", 0), border=True)
+        k3.metric("Archived / Deleted", inactive - by_status.get("superseded", 0), border=True)
+        k4.metric("History Events", stats.get("events", 0), border=True)
+
     _render_decay_panel(client, user_id)
-    _render_namespace_panel(client, user_id)
+    _render_namespace_panel(client, user_id, stats)
 
     c1, c2, c3, c4 = st.columns([1.4, 1.0, 1.0, 1.6])
     with c1:
@@ -668,8 +803,8 @@ def _render_inspector_tab(
             "category": m["category"],
             "importance": round(float(m["importance"]), 2),
             "statement": m["statement"],
-            "updated_at": str(m["updated_at"])[:19],
-            "id": m["id"],
+            "updated_at": str(m["updated_at"])[:16].replace("T", " "),
+            "id": str(m["id"])[:8],
         }
         for m in memories
     ]
@@ -681,6 +816,23 @@ def _render_inspector_tab(
         on_select="rerun",
         selection_mode="single-row",
         key=f"inspector_table_{user_id}",
+        column_config={
+            "status": st.column_config.TextColumn("Status", width="small"),
+            "subject": st.column_config.TextColumn("Subject", width="small"),
+            "attribute": st.column_config.TextColumn("Attribute", width="medium"),
+            "value": st.column_config.TextColumn("Value", width="medium"),
+            "category": st.column_config.TextColumn("Category", width="small"),
+            "importance": st.column_config.ProgressColumn(
+                "Importance",
+                min_value=0.0,
+                max_value=1.0,
+                format="%.2f",
+                width="small",
+            ),
+            "statement": st.column_config.TextColumn("Statement", width="large"),
+            "updated_at": st.column_config.TextColumn("Updated", width="medium"),
+            "id": st.column_config.TextColumn("ID", width="small"),
+        },
     )
 
     mem_ids = [m["id"] for m in memories]
@@ -724,15 +876,17 @@ def _render_inspector_tab(
     left, right = st.columns([1.1, 1.0])
 
     with left:
-        st.markdown(f"#### Details (`{mem['id'][:12]}`)")
-        st.markdown(
-            f"**Status:** `{mem['status']}` · **Slot:** `{mem['subject']}.{mem['attribute']}` · "
-            f"**Access count:** `{mem['access_count']}`"
-        )
-        valid_to = mem.get("valid_to") or "present"
-        st.caption(f"Valid: {mem['valid_from']} -> {valid_to}")
-        if mem.get("superseded_by"):
-            st.caption(f"Superseded by: `{mem['superseded_by']}`")
+        with st.container(border=True):
+            st.markdown(f"#### Details (`{mem['id'][:12]}`)")
+            st.markdown(
+                f"{_badge_md(mem['status'])} &nbsp; `{mem['subject']}.{mem['attribute']}` · "
+                f"**{mem['category']}** · Access count: `{mem['access_count']}`"
+            )
+            valid_to = str(mem.get("valid_to") or "present")[:19].replace("T", " ")
+            valid_from = str(mem["valid_from"])[:19].replace("T", " ")
+            st.caption(f"Valid: {valid_from} -> {valid_to}")
+            if mem.get("superseded_by"):
+                st.caption(f"Superseded by: `{mem['superseded_by']}`")
 
         with st.form(f"edit_form_{chosen_id}"):
             new_value = st.text_input("Value", value=mem["value"])
@@ -811,16 +965,17 @@ def _render_inspector_tab(
         else:
             for ev in history:
                 ev_name = str(ev.get("event", ""))
-                ts = str(ev.get("created_at", ""))[:19]
+                ts = str(ev.get("created_at", ""))[:19].replace("T", " ")
                 old_v = ev.get("old_value")
                 new_v = ev.get("new_value")
                 actor = ev.get("actor", "system")
                 reason = ev.get("reason", "")
                 transition = f"`{old_v}` -> `{new_v}`" if old_v is not None else f"`{new_v}`"
-                st.markdown(
-                    f"- {_badge_md(ev_name)} `{ts}` ({actor}) — {transition}"
-                    + (f" — *{reason}*" if reason else "")
-                )
+                with st.container(border=True):
+                    st.markdown(f"{_badge_md(ev_name)} `{ts}` · `{actor}`")
+                    st.markdown(transition)
+                    if reason:
+                        st.caption(reason)
 
 
 def _render_benchmark_tab() -> None:
@@ -834,11 +989,75 @@ def _render_benchmark_tab() -> None:
         return
 
     report_path, data, pngs = loaded
-    st.caption(f"Loaded latest report: `{report_path}`")
+    convs = data.get("conversations", "?")
+    qs = data.get("questions_per_system", "?")
+    model = data.get("chat_model", "n/a")
+    st.caption(
+        f"Latest report: `{report_path}` · {convs} conversations · "
+        f"{qs} questions/system · `{model}`"
+    )
 
     rows = _extract_benchmark_rows(data)
+    mem_row = next((r for r in rows if r.get("system") == "memlayer"), None)
+    if mem_row is not None:
+        b1, b2, b3, b4, b5 = st.columns(5)
+        judge_acc = mem_row.get("llm_accuracy", mem_row.get("accuracy"))
+        if isinstance(judge_acc, (int, float)):
+            b1.metric("MemLayer Accuracy", f"{judge_acc * 100:.1f}%", border=True)
+        if isinstance(mem_row.get("updated_fact_accuracy"), (int, float)):
+            b2.metric(
+                "Updated Fact",
+                f"{mem_row['updated_fact_accuracy'] * 100:.1f}%",
+                border=True,
+            )
+        if isinstance(mem_row.get("stale_rate"), (int, float)):
+            b3.metric("Stale Rate", f"{mem_row['stale_rate'] * 100:.1f}%", border=True)
+        if isinstance(mem_row.get("hit_at_k"), (int, float)):
+            b4.metric("Hit@k", f"{mem_row['hit_at_k'] * 100:.1f}%", border=True)
+        if isinstance(mem_row.get("abstention_accuracy"), (int, float)):
+            b5.metric(
+                "Abstention",
+                f"{mem_row['abstention_accuracy'] * 100:.1f}%",
+                border=True,
+            )
+
     if rows:
-        st.dataframe(rows, width="stretch", hide_index=True)
+        display_rows: list[dict[str, Any]] = []
+        for r in rows:
+            item = dict(r)
+            for pct_key in (
+                "accuracy",
+                "llm_accuracy",
+                "updated_fact_accuracy",
+                "stale_rate",
+                "hit_at_k",
+                "abstention_accuracy",
+            ):
+                if isinstance(item.get(pct_key), (int, float)):
+                    item[pct_key] = round(float(item[pct_key]) * 100.0, 1)
+            display_rows.append(item)
+
+        st.dataframe(
+            display_rows,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "system": st.column_config.TextColumn("System", width="medium"),
+                "accuracy": st.column_config.NumberColumn("Det Acc", format="%.1f%%"),
+                "llm_accuracy": st.column_config.NumberColumn("Judge Acc", format="%.1f%%"),
+                "updated_fact_accuracy": st.column_config.NumberColumn(
+                    "Updated Fact", format="%.1f%%"
+                ),
+                "stale_rate": st.column_config.NumberColumn("Stale Rate", format="%.1f%%"),
+                "hit_at_k": st.column_config.NumberColumn("Hit@k", format="%.1f%%"),
+                "abstention_accuracy": st.column_config.NumberColumn(
+                    "Abstention", format="%.1f%%"
+                ),
+                "avg_latency_ms": st.column_config.NumberColumn("Latency", format="%.1f ms"),
+                "total_tokens": st.column_config.NumberColumn("Tokens", format="%d"),
+                "estimated_cost_usd": st.column_config.NumberColumn("Est. Cost", format="$%.4f"),
+            },
+        )
         numeric_cols = [
             col
             for col in ("accuracy", "llm_accuracy", "hit_at_k", "stale_rate", "abstention_accuracy")
@@ -852,8 +1071,18 @@ def _render_benchmark_tab() -> None:
     else:
         st.json(data)
 
-    for png in pngs:
-        st.image(str(png), caption=png.name, width="stretch")
+    if pngs:
+        for start in range(0, len(pngs), 2):
+            pair = pngs[start : start + 2]
+            cols = st.columns(len(pair))
+            for col, png in zip(cols, pair, strict=True):
+                with col:
+                    st.image(str(png), caption=png.name, width="stretch")
+
+    report_md_path = report_path.parent / "report.md"
+    if report_md_path.is_file():
+        with st.expander("Full Markdown Report", expanded=False):
+            st.markdown(report_md_path.read_text(encoding="utf-8"))
 
     with st.expander("Raw report JSON", expanded=False):
         st.json(data)
@@ -861,9 +1090,21 @@ def _render_benchmark_tab() -> None:
 
 def main() -> None:
     """Render the MemLayer Streamlit application."""
-    st.set_page_config(page_title="MemLayer — Agent Memory", layout="wide")
+    st.set_page_config(page_title="MemLayer — Agent Memory", page_icon="🧠", layout="wide")
     _init_session_state()
     client, api_online, user_id, session_id = _render_sidebar()
+
+    h_left, h_right = st.columns([3.0, 1.4])
+    with h_left:
+        st.title("MemLayer")
+        st.caption(
+            "Long-term agent memory with slot extraction, conflict supersession, "
+            "hybrid recall & time decay"
+        )
+    with h_right:
+        m1, m2 = st.columns(2)
+        m1.metric("Namespace", user_id, border=True)
+        m2.metric("Session", session_id, border=True)
 
     chat_tab, inspector_tab, benchmark_tab = st.tabs(["Chat", "Inspector", "Benchmark"])
     with chat_tab:

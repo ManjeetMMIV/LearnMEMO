@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     )
     decay_archive_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
     decay_access_boost: float = Field(default=0.25, ge=0.0)
+    memlayer_api_key: str = ""
+    auto_seed_demo: bool = False
+    auto_seed_user: str = "demo_story"
+    cors_origins: str = ""
 
 
 def get_settings() -> Settings:

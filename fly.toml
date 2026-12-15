@@ -1,0 +1,39 @@
+# Fly.io configuration for the MemLayer FastAPI backend service.
+# Assign your own unique app name during `fly launch --copy-config --no-deploy`.
+
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8000"
+  OPENAI_CHAT_MODEL = "gpt-4o-mini"
+  OPENAI_EMBED_MODEL = "text-embedding-3-small"
+  EMBED_DIM = "1536"
+  DB_PATH = "/data/memlayer.db"
+  CACHE_DIR = "/data/.cache"
+  AUTO_SEED_DEMO = "true"
+  AUTO_SEED_USER = "demo_story"
+
+[mounts]
+  source = "memlayer_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
