@@ -1,0 +1,65 @@
+{
+  "id": "c03",
+  "user_id": "bench_c03",
+  "category": "stable_preference",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-08T19:45:00",
+      "turns": [
+        {"role": "user", "content": "Just got back from my Tuesday-Thursday badminton session in Chennai!"},
+        {"role": "assistant", "content": "Nice! Doubles or singles?"},
+        {"role": "user", "content": "Mostly doubles with college friends—we play every Tuesday and Thursday evening."},
+        {"role": "assistant", "content": "Great routine to keep up mid-week."},
+        {"role": "user", "content": "Also quick reminder if we ever plan snacks: I'm severely allergic to peanuts."},
+        {"role": "assistant", "content": "Noted carefully—strictly peanut-free snacks only."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-22T21:10:00",
+      "turns": [
+        {"role": "user", "content": "Rain ruined our outdoor walk today, so I stayed in and listened to music."},
+        {"role": "assistant", "content": "What were you listening to?"},
+        {"role": "user", "content": "Mostly Carnatic fusion and post-rock bands like Thaikkudam Bridge."},
+        {"role": "assistant", "content": "That's an awesome blend of classical and rock textures."},
+        {"role": "user", "content": "Yeah, it's my favorite music style to unwind to after court days."},
+        {"role": "assistant", "content": "Sounds like a relaxing evening."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c03_q1",
+      "question": "Which days of the week does the user play badminton?",
+      "answer": "Tuesday and Thursday evenings",
+      "accept": ["tuesday", "thursday"],
+      "reject": ["monday", "saturday", "sunday"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c03_q2",
+      "question": "Can the user safely eat peanut chutney?",
+      "answer": "No, the user is severely allergic to peanuts.",
+      "accept": ["allergic", "peanut", "cannot", "can't", "unsafe", "avoid", "not safe"],
+      "reject": ["safe to eat", "yes they can"],
+      "type": "negation"
+    },
+    {
+      "id": "c03_q3",
+      "question": "What genres of music does the user enjoy?",
+      "answer": "Carnatic fusion and post-rock",
+      "accept": ["carnatic", "post-rock", "post rock"],
+      "reject": ["country music", "heavy metal"],
+      "type": "preference"
+    },
+    {
+      "id": "c03_q4",
+      "question": "Which company does the user work for?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

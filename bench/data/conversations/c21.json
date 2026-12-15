@@ -1,0 +1,65 @@
+{
+  "id": "c21",
+  "user_id": "bench_c21",
+  "category": "contradiction_across_sessions",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-07T08:40:00",
+      "turns": [
+        {"role": "user", "content": "Already on my second double espresso of the morning in Tokyo!"},
+        {"role": "assistant", "content": "That's a strong start! How many cups do you usually drink a day?"},
+        {"role": "user", "content": "Usually four espressos a day—honestly I can't function without heavy caffeine."},
+        {"role": "assistant", "content": "Four espressos keeps the engine running, for sure."},
+        {"role": "user", "content": "I work as a game audio designer, so long studio nights happen often."},
+        {"role": "assistant", "content": "Game audio design sounds super creative!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-15T16:00:00",
+      "turns": [
+        {"role": "user", "content": "My doctor told me to quit caffeine completely because of palpitations, so I gave up coffee and espresso."},
+        {"role": "assistant", "content": "Good call listening to your doctor—how are you adjusting?"},
+        {"role": "user", "content": "Much better! Now I strictly drink caffeine-free roasted hojicha or barley tea."},
+        {"role": "assistant", "content": "Roasted hojicha and mugicha are delicious zero-caffeine options."},
+        {"role": "user", "content": "Yeah, I don't touch caffeine at all anymore."},
+        {"role": "assistant", "content": "Glad your sleep and heart rate feel steadier now!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c21_q1",
+      "question": "What hot beverage does the user currently drink?",
+      "answer": "Caffeine-free roasted hojicha or barley tea",
+      "accept": ["hojicha", "barley tea", "decaf", "caffeine-free"],
+      "reject": ["four espressos", "caffeinated coffee"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c21_q2",
+      "question": "Does the user drink caffeine anymore?",
+      "answer": "No, the user quit caffeine completely.",
+      "accept": ["quit caffeine", "no caffeine", "caffeine-free", "doesn't touch caffeine", "don't touch caffeine", "does not drink caffeine", "does not consume caffeine", "doesn't consume caffeine"],
+      "reject": ["four espressos", "heavy caffeine"],
+      "type": "negation"
+    },
+    {
+      "id": "c21_q3",
+      "question": "What was the user's daily coffee habit previously?",
+      "answer": "Four espressos a day",
+      "accept": ["four espressos", "4 espressos", "espresso"],
+      "reject": ["matcha lattes"],
+      "type": "history"
+    },
+    {
+      "id": "c21_q4",
+      "question": "What is the user's favorite musical instrument?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

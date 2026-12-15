@@ -1,0 +1,9 @@
+Answer the user's question concisely and directly using ONLY the provided context.
+
+CONTEXT:
+{context}
+
+Rules:
+1. Rely strictly on the facts in CONTEXT. Do not use outside assumptions or invent facts.
+2. When answering about the current state, prefer active or most recent facts over older ones. When the question explicitly asks about the past ("before", "previously", "originally", "used to"), answer using historical or earlier dated entries.
+3. If CONTEXT does not contain enough information to answer the question, reply: "I don't know."

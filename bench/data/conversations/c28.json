@@ -1,0 +1,65 @@
+{
+  "id": "c28",
+  "user_id": "bench_c28",
+  "category": "trivia_and_noise",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-04T09:00:00",
+      "turns": [
+        {"role": "user", "content": "Good morning! Monday rain in Melbourne is making me sleepy."},
+        {"role": "assistant", "content": "Rainy Mondays definitely call for extra warmth!"},
+        {"role": "user", "content": "Quick fact about me while I wait for the kettle: I adopted a retired racing greyhound named Milo, and I speak fluent French."},
+        {"role": "assistant", "content": "Greyhounds make such gentle couch companions, and fluent French is awesome!"},
+        {"role": "user", "content": "Yeah, Milo mostly sleeps eighteen hours a day. By the way, I have a slight headache this morning."},
+        {"role": "assistant", "content": "Hope some water and rest clear up your headache quickly!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-24T11:30:00",
+      "turns": [
+        {"role": "user", "content": "Trying to eat healthier lunches during workdays."},
+        {"role": "assistant", "content": "Should I save a plan for you to start a strict keto diet next week?"},
+        {"role": "user", "content": "No way, I'm not doing keto at all—I love bread and rice too much."},
+        {"role": "assistant", "content": "Totally fair—no keto plan saved!"},
+        {"role": "user", "content": "Anyway, sunny afternoon outside today, taking Milo for a quick walk."},
+        {"role": "assistant", "content": "Enjoy the sunshine with Milo!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c28_q1",
+      "question": "What is the name and breed of the user's dog?",
+      "answer": "Milo, a greyhound",
+      "accept": ["milo", "greyhound"],
+      "reject": ["beagle", "poodle"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c28_q2",
+      "question": "Besides English, what language does the user speak fluently?",
+      "answer": "French",
+      "accept": ["french"],
+      "reject": ["spanish", "german"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c28_q3",
+      "question": "Is the user planning to start a strict keto diet?",
+      "answer": "No, the user rejected keto because they love bread and rice.",
+      "accept": ["not doing keto", "no way", "rejected", "doesn't want", "does not", "not planning", "no keto", "not following a keto", "not doing a keto"],
+      "reject": ["yes, starting keto", "loves the keto diet"],
+      "type": "negation"
+    },
+    {
+      "id": "c28_q4",
+      "question": "What is the user's favorite coffee drink?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

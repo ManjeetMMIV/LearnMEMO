@@ -1,0 +1,65 @@
+{
+  "id": "c25",
+  "user_id": "bench_c25",
+  "category": "multi_valued_and_people",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-09T17:45:00",
+      "turns": [
+        {"role": "user", "content": "Weekend plans in Madrid: indoor bouldering on Saturday and street photography on Sunday."},
+        {"role": "assistant", "content": "Active and creative weekend mix!"},
+        {"role": "user", "content": "Yeah, plus I adopted a black rescue cat named Pepper last fall."},
+        {"role": "assistant", "content": "Pepper is a great name for a black cat!"},
+        {"role": "user", "content": "She steals all my sunny spots on the couch."},
+        {"role": "assistant", "content": "Classic cat behavior."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-27T14:10:00",
+      "turns": [
+        {"role": "user", "content": "Also picked up sourdough bread baking as a third hobby alongside bouldering and photography."},
+        {"role": "assistant", "content": "Careful, sourdough starters become a full-time pet!"},
+        {"role": "user", "content": "Haha true! By the way, my coworker Lukas leads QA engineering from our Zurich office."},
+        {"role": "assistant", "content": "Nice—having a strong QA lead in Zurich keeps releases smooth."},
+        {"role": "user", "content": "Definitely, Lukas catches edge cases nobody else thinks of."},
+        {"role": "assistant", "content": "Every team needs someone like Lukas."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c25_q1",
+      "question": "Besides bouldering and street photography, what third hobby did the user pick up?",
+      "answer": "Sourdough bread baking",
+      "accept": ["sourdough"],
+      "reject": ["golf", "knitting"],
+      "type": "preference"
+    },
+    {
+      "id": "c25_q2",
+      "question": "What is the name of the user's cat?",
+      "answer": "Pepper",
+      "accept": ["pepper"],
+      "reject": ["luna", "oliver"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c25_q3",
+      "question": "In which city does the user's coworker who leads QA engineering work?",
+      "answer": "Zurich",
+      "accept": ["zurich"],
+      "reject": ["madrid", "geneva"],
+      "type": "multi_hop"
+    },
+    {
+      "id": "c25_q4",
+      "question": "What camera brand does the user shoot street photography with?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "c04",
+  "user_id": "bench_c04",
+  "category": "stable_preference",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-11T17:00:00",
+      "turns": [
+        {"role": "user", "content": "Just biked 8 km home across Berlin—freezing wind today!"},
+        {"role": "assistant", "content": "8 km in January wind is brave! Do you cycle every workday?"},
+        {"role": "user", "content": "Pretty much, I cycle 8 km each way to the office unless there is heavy ice."},
+        {"role": "assistant", "content": "Great daily workout."},
+        {"role": "user", "content": "At work my go-to database is PostgreSQL paired with Python and FastAPI."},
+        {"role": "assistant", "content": "That's a super dependable backend stack."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-27T22:15:00",
+      "turns": [
+        {"role": "user", "content": "Unwinding with a good book before bed."},
+        {"role": "assistant", "content": "What genre do you usually read at night?"},
+        {"role": "user", "content": "Almost exclusively hard sci-fi novels—just started Ursula Le Guin again."},
+        {"role": "assistant", "content": "Le Guin's Hainish cycle is timeless."},
+        {"role": "user", "content": "Yeah, I prefer reading sci-fi over watching TV before sleep."},
+        {"role": "assistant", "content": "A much calmer way to wind down."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c04_q1",
+      "question": "How far does the user cycle to work each way?",
+      "answer": "8 km",
+      "accept": ["8 km", "8km", "eight kilometers", "eight km"],
+      "reject": ["15 km", "2 km"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c04_q2",
+      "question": "Which database does the user prefer for backend projects?",
+      "answer": "PostgreSQL",
+      "accept": ["postgresql", "postgres"],
+      "reject": ["mongodb", "mysql", "oracle"],
+      "type": "preference"
+    },
+    {
+      "id": "c04_q3",
+      "question": "Which city does the user bike in while reading hard sci-fi at night?",
+      "answer": "Berlin",
+      "accept": ["berlin"],
+      "reject": ["munich", "hamburg", "paris"],
+      "type": "multi_hop"
+    },
+    {
+      "id": "c04_q4",
+      "question": "What is the user's favorite movie?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

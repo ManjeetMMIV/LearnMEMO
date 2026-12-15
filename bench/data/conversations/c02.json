@@ -1,0 +1,65 @@
+{
+  "id": "c02",
+  "user_id": "bench_c02",
+  "category": "stable_preference",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-07T07:10:00",
+      "turns": [
+        {"role": "user", "content": "Hey! I'm already online—I always work from 7am to 3pm GMT."},
+        {"role": "assistant", "content": "That's an early start! Do you like having afternoons free?"},
+        {"role": "user", "content": "Yes, living in London it means I catch daylight in winter before sunset."},
+        {"role": "assistant", "content": "Makes total sense during UK winters."},
+        {"role": "user", "content": "I keep all my daily notes in Obsidian and team docs in Notion."},
+        {"role": "assistant", "content": "Obsidian for personal PKM and Notion for shared docs is a classic split."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-24T14:20:00",
+      "turns": [
+        {"role": "user", "content": "Wrapping up my last sprint ticket before 3pm!"},
+        {"role": "assistant", "content": "Nice timing! What helps you stay focused during deep work blocks?"},
+        {"role": "user", "content": "I always listen to ambient synthwave playlists without lyrics when coding."},
+        {"role": "assistant", "content": "Instrumental synthwave is great for keeping flow state."},
+        {"role": "user", "content": "Totally. Anyway, heading out for a walk along the canal soon."},
+        {"role": "assistant", "content": "Enjoy the walk!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c02_q1",
+      "question": "What are the user's regular working hours?",
+      "answer": "7am to 3pm GMT",
+      "accept": ["7am", "7:00", "7 am", "3pm", "15:00"],
+      "reject": ["9am to 5pm", "night owl"],
+      "type": "preference"
+    },
+    {
+      "id": "c02_q2",
+      "question": "What app does the user use for personal daily notes?",
+      "answer": "Obsidian",
+      "accept": ["obsidian"],
+      "reject": ["evernote", "onenote", "apple notes"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c02_q3",
+      "question": "What music genre does the user listen to while coding?",
+      "answer": "Ambient synthwave",
+      "accept": ["synthwave", "ambient"],
+      "reject": ["heavy metal", "hip hop", "jazz"],
+      "type": "preference"
+    },
+    {
+      "id": "c02_q4",
+      "question": "What is the user's sibling's name?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

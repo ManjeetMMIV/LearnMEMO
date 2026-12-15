@@ -1,0 +1,65 @@
+{
+  "id": "c10",
+  "user_id": "bench_c10",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-04T13:15:00",
+      "turns": [
+        {"role": "user", "content": "Profiling JVM memory leaks all morning—my primary backend language is Java."},
+        {"role": "assistant", "content": "Java heap tuning can definitely eat up a morning!"},
+        {"role": "user", "content": "I run everything on Windows 11 with WSL2 right now, plus Python for quick scripts."},
+        {"role": "assistant", "content": "Python scripts alongside WSL2 are super handy."},
+        {"role": "user", "content": "Yeah, though our team might rewrite the core service next month."},
+        {"role": "assistant", "content": "Let me know what stack you land on."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-14T16:45:00",
+      "turns": [
+        {"role": "user", "content": "We made the switch—my primary backend language is now Rust instead of Java!"},
+        {"role": "assistant", "content": "Big transition from JVM to Rust! How's the borrow checker treating you?"},
+        {"role": "user", "content": "Tough the first week, now I love it. I also wiped Windows 11 and switched to Ubuntu Linux as my main OS."},
+        {"role": "assistant", "content": "Native Ubuntu makes Rust builds feel much cleaner than WSL."},
+        {"role": "user", "content": "Definitely, compile times dropped noticeably. Still keeping Python for data glue scripts though."},
+        {"role": "assistant", "content": "Rust plus Python is a classic high-performance combo."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c10_q1",
+      "question": "What is the user's primary backend programming language now?",
+      "answer": "Rust",
+      "accept": ["rust"],
+      "reject": ["java"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c10_q2",
+      "question": "What operating system does the user run as their main OS now?",
+      "answer": "Ubuntu Linux",
+      "accept": ["ubuntu", "linux"],
+      "reject": ["windows"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c10_q3",
+      "question": "Which backend language did the user primarily use before switching to Rust?",
+      "answer": "Java",
+      "accept": ["java"],
+      "reject": ["ruby", "php"],
+      "type": "history"
+    },
+    {
+      "id": "c10_q4",
+      "question": "Which language does the user still use for quick glue scripts?",
+      "answer": "Python",
+      "accept": ["python"],
+      "reject": ["perl", "powershell"],
+      "type": "single_fact"
+    }
+  ]
+}

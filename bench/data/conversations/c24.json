@@ -1,0 +1,65 @@
+{
+  "id": "c24",
+  "user_id": "bench_c24",
+  "category": "multi_valued_and_people",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-06T12:30:00",
+      "turns": [
+        {"role": "user", "content": "Checking lunch spots in Jaipur—I love dal baati churma and masala dosa."},
+        {"role": "assistant", "content": "Both dal baati churma and crispy masala dosa are delicious!"},
+        {"role": "user", "content": "I speak Hindi, English, and Marathi at home and with friends."},
+        {"role": "assistant", "content": "Speaking three languages comes in handy across states!"},
+        {"role": "user", "content": "Yeah, especially when I travel for client workshops."},
+        {"role": "assistant", "content": "Definitely helps build rapport quickly."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-23T19:15:00",
+      "turns": [
+        {"role": "user", "content": "Tried a new restaurant today—now tonkotsu ramen is also one of my favorite foods alongside dal baati and dosa."},
+        {"role": "assistant", "content": "Awesome addition—ramen joins the favorites list!"},
+        {"role": "user", "content": "I'm visiting my sister Anjali next weekend; she works as a cardiologist in Chandigarh."},
+        {"role": "assistant", "content": "Chandigarh is a lovely, well-planned city—sounds like a great family visit with Anjali!"},
+        {"role": "user", "content": "Yes, bringing her some ghewar sweets from Jaipur."},
+        {"role": "assistant", "content": "Thoughtful gift to bring along!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c24_q1",
+      "question": "Besides dal baati churma and masala dosa, what other dish does the user love?",
+      "answer": "Tonkotsu ramen",
+      "accept": ["ramen"],
+      "reject": ["sushi only", "steak"],
+      "type": "preference"
+    },
+    {
+      "id": "c24_q2",
+      "question": "Besides Hindi and English, what third language does the user speak?",
+      "answer": "Marathi",
+      "accept": ["marathi"],
+      "reject": ["german", "french"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c24_q3",
+      "question": "Which city does the cardiologist in the user's family live and work in?",
+      "answer": "Chandigarh",
+      "accept": ["chandigarh"],
+      "reject": ["jaipur", "mumbai"],
+      "type": "multi_hop"
+    },
+    {
+      "id": "c24_q4",
+      "question": "What is the user's father's occupation?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

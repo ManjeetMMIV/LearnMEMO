@@ -1,0 +1,65 @@
+{
+  "id": "c05",
+  "user_id": "bench_c05",
+  "category": "stable_preference",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-06T20:00:00",
+      "turns": [
+        {"role": "user", "content": "Hey, I'm a total night owl—my productive work hours are 1pm to 9pm IST."},
+        {"role": "assistant", "content": "Afternoon-to-evening shifts suit night owls really well."},
+        {"role": "user", "content": "Living in Hyderabad, it also lets me collaborate with European teams in the afternoon."},
+        {"role": "assistant", "content": "That overlap with Europe is super convenient."},
+        {"role": "user", "content": "My daily ritual is South Indian filter coffee with a little chicory around 2pm."},
+        {"role": "assistant", "content": "Nothing beats a strong traditional filter kaapi."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-25T16:40:00",
+      "turns": [
+        {"role": "user", "content": "Neighborhood construction has been so loud all afternoon."},
+        {"role": "assistant", "content": "Are you able to tune it out?"},
+        {"role": "user", "content": "Thankfully my Sony WH-1000XM5 headphones block almost everything out."},
+        {"role": "assistant", "content": "The XM5 noise cancellation is top notch."},
+        {"role": "user", "content": "Best desk purchase I made last year, honestly."},
+        {"role": "assistant", "content": "Worth every rupee when drilling starts next door!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c05_q1",
+      "question": "What are the user's preferred daily work hours?",
+      "answer": "1pm to 9pm IST",
+      "accept": ["1pm", "1 pm", "13:00", "9pm", "9 pm", "21:00"],
+      "reject": ["7am", "9am to 5pm"],
+      "type": "preference"
+    },
+    {
+      "id": "c05_q2",
+      "question": "What headphones does the user use for noise cancellation?",
+      "answer": "Sony WH-1000XM5",
+      "accept": ["sony", "xm5", "wh-1000xm5"],
+      "reject": ["airpods", "bose qc"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c05_q3",
+      "question": "What coffee does the user drink as a daily ritual?",
+      "answer": "South Indian filter coffee with chicory",
+      "accept": ["filter coffee", "chicory", "filter kaapi"],
+      "reject": ["cold brew", "espresso martini"],
+      "type": "preference"
+    },
+    {
+      "id": "c05_q4",
+      "question": "Does the user have any pets, and if so what kind?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

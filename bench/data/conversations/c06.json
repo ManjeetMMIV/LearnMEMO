@@ -1,0 +1,65 @@
+{
+  "id": "c06",
+  "user_id": "bench_c06",
+  "category": "stable_preference",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-09T08:30:00",
+      "turns": [
+        {"role": "user", "content": "Just finished a 10K training run at East Coast Park in Singapore."},
+        {"role": "assistant", "content": "Early morning humidity must be intense! Training for a race?"},
+        {"role": "user", "content": "Yes, I run half-marathons on weekends whenever my schedule allows."},
+        {"role": "assistant", "content": "Impressive consistency!"},
+        {"role": "user", "content": "I follow a pescatarian diet—lots of grilled salmon and veggies, no chicken or red meat."},
+        {"role": "assistant", "content": "Great lean protein for endurance running."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-28T11:00:00",
+      "turns": [
+        {"role": "user", "content": "Setting up my new laptop terminal today."},
+        {"role": "assistant", "content": "What font and theme do you usually install first?"},
+        {"role": "user", "content": "Always dark mode across every app and JetBrains Mono for coding."},
+        {"role": "assistant", "content": "JetBrains Mono with ligatures looks super crisp in dark mode."},
+        {"role": "user", "content": "Agreed—light themes give me eye strain immediately."},
+        {"role": "assistant", "content": "Dark mode all the way then!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c06_q1",
+      "question": "What coding font and UI theme does the user prefer?",
+      "answer": "JetBrains Mono and dark mode",
+      "accept": ["jetbrains mono", "dark mode"],
+      "reject": ["light mode", "comic sans", "fira code"],
+      "type": "preference"
+    },
+    {
+      "id": "c06_q2",
+      "question": "Does the user eat chicken or beef?",
+      "answer": "No, the user is pescatarian and avoids chicken and red meat.",
+      "accept": ["pescatarian", "no chicken", "does not eat", "doesn't eat", "no red meat", "avoids meat", "excludes chicken", "avoids chicken"],
+      "reject": ["eats chicken", "eats beef", "yes they do"],
+      "type": "negation"
+    },
+    {
+      "id": "c06_q3",
+      "question": "What race distance does the user train for on weekends?",
+      "answer": "Half-marathons",
+      "accept": ["half-marathon", "half marathon"],
+      "reject": ["triathlon", "5k only"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c06_q4",
+      "question": "What university did the user graduate from?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

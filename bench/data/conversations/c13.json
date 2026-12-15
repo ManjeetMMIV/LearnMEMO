@@ -1,0 +1,65 @@
+{
+  "id": "c13",
+  "user_id": "bench_c13",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-11T12:00:00",
+      "turns": [
+        {"role": "user", "content": "Deep in Jetpack Compose bugs today—I'm on the Mobile Consumer team in Seattle."},
+        {"role": "assistant", "content": "Compose state recomposition can be tricky to debug!"},
+        {"role": "user", "content": "Yeah, Kotlin is basically 100% of my day-to-day code right now."},
+        {"role": "assistant", "content": "Kotlin makes Android dev much cleaner than legacy Java."},
+        {"role": "user", "content": "True, though I applied for an internal transfer to infrastructure."},
+        {"role": "assistant", "content": "Fingers crossed on the internal transfer!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-16T15:40:00",
+      "turns": [
+        {"role": "user", "content": "My internal transfer went through! I'm now on the Core Infrastructure team."},
+        {"role": "assistant", "content": "Congrats! What technologies are you working on with Core Infrastructure?"},
+        {"role": "user", "content": "Shifted completely from Android mobile dev to Kubernetes operators and distributed systems in Go."},
+        {"role": "assistant", "content": "That's a huge pivot from Compose to Kubernetes and Go!"},
+        {"role": "user", "content": "Loving the backend scale problems so far."},
+        {"role": "assistant", "content": "Enjoy diving deep into distributed systems!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c13_q1",
+      "question": "Which team is the user currently on?",
+      "answer": "Core Infrastructure",
+      "accept": ["core infrastructure"],
+      "reject": ["mobile consumer"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c13_q2",
+      "question": "What engineering focus and technologies does the user work on now?",
+      "answer": "Distributed systems and Kubernetes operators in Go",
+      "accept": ["kubernetes", "distributed systems", "golang", "go language"],
+      "reject": ["jetpack compose", "android"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c13_q3",
+      "question": "Which team and platform did the user work on before transferring?",
+      "answer": "Mobile Consumer team working on Android / Kotlin",
+      "accept": ["mobile consumer", "android", "kotlin"],
+      "reject": ["ios swift"],
+      "type": "history"
+    },
+    {
+      "id": "c13_q4",
+      "question": "How many years of experience does the user have?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

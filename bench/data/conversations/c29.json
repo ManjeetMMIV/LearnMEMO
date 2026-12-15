@@ -1,0 +1,121 @@
+{
+  "id": "c29",
+  "user_id": "bench_c29",
+  "category": "long_multi_session",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-04T10:00:00",
+      "turns": [
+        {"role": "user", "content": "Hey! Just wrapping up sprint planning—I work at Deloitte in Hyderabad right now."},
+        {"role": "assistant", "content": "Nice! What tech stack are you building with at Deloitte?"},
+        {"role": "user", "content": "Mostly React and TypeScript dashboards. How's the weather usually tracked in Python?"},
+        {"role": "assistant", "content": "Most scripts call Open-Meteo or OpenWeatherMap with httpx."},
+        {"role": "user", "content": "Cool, just curious for a weekend hobby check. Traffic near HITEC City was awful today."},
+        {"role": "assistant", "content": "HITEC City rush hour is legendary."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-12T18:15:00",
+      "turns": [
+        {"role": "user", "content": "Quick health note after some blood tests: I now have to follow a strict gluten-free diet."},
+        {"role": "assistant", "content": "Good to know early! Gluten-free Indian staples like rice, millets, and dosa make that easier."},
+        {"role": "user", "content": "True! Dosa and idli are lifesavers right now."},
+        {"role": "assistant", "content": "Naturally gluten-free and delicious."},
+        {"role": "user", "content": "Had a long meeting about Q1 budgets today—need a quiet evening."},
+        {"role": "assistant", "content": "Take it easy tonight!"}
+      ]
+    },
+    {
+      "session_id": "s3",
+      "timestamp": "2026-01-23T20:00:00",
+      "turns": [
+        {"role": "user", "content": "Just got an exciting offer—I'm leaving Deloitte and moving to Bengaluru to join a climate-tech startup called CanopyLabs!"},
+        {"role": "assistant", "content": "Huge congratulations on joining CanopyLabs and moving to Bengaluru!"},
+        {"role": "user", "content": "Thanks! Starting as a founding frontend engineer there in February."},
+        {"role": "assistant", "content": "Founding engineer at a climate startup sounds super meaningful."},
+        {"role": "user", "content": "Yep, currently hunting for boxes to pack up my apartment in Hyderabad."},
+        {"role": "assistant", "content": "Good luck with packing!"}
+      ]
+    },
+    {
+      "session_id": "s4",
+      "timestamp": "2026-02-05T11:30:00",
+      "turns": [
+        {"role": "user", "content": "Officially settled into my new place in Indiranagar, Bengaluru!"},
+        {"role": "assistant", "content": "Welcome to Indiranagar! Settling into CanopyLabs okay?"},
+        {"role": "user", "content": "Love it so far—also I bought a Brompton folding bike to ride from Indiranagar to the metro."},
+        {"role": "assistant", "content": "A Brompton folding bike is unbeatable for metro commutes!"},
+        {"role": "user", "content": "Right? Fits right under my desk at CanopyLabs."},
+        {"role": "assistant", "content": "Super convenient."}
+      ]
+    },
+    {
+      "session_id": "s5",
+      "timestamp": "2026-02-14T16:45:00",
+      "turns": [
+        {"role": "user", "content": "Happy weekend! Just adopted a rescue puppy named Coco from a shelter near Cubbon Park."},
+        {"role": "assistant", "content": "Aww, congrats on adopting Coco!"},
+        {"role": "user", "content": "She's already chewing on my shoelaces, haha."},
+        {"role": "assistant", "content": "Puppy teething phase—hide your good sneakers!"},
+        {"role": "user", "content": "Haha good advice. Making gluten-free millet khichdi for dinner tonight."},
+        {"role": "assistant", "content": "Enjoy dinner and puppy cuddles!"}
+      ]
+    },
+    {
+      "session_id": "s6",
+      "timestamp": "2026-02-22T09:50:00",
+      "turns": [
+        {"role": "user", "content": "Morning! Can you list three quick stretches for stiff calves?"},
+        {"role": "assistant", "content": "Sure: wall calf stretches, downward dog heel pedals, and seated towel stretches."},
+        {"role": "user", "content": "Thanks! Rode my Brompton a bit too fast around Bengaluru yesterday."},
+        {"role": "assistant", "content": "Take it easy on the hills today!"},
+        {"role": "user", "content": "Will do—gotta take Coco out for a slow stroll anyway."},
+        {"role": "assistant", "content": "Have a relaxing Sunday with Coco!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c29_q1",
+      "question": "Which city does the user live in now?",
+      "answer": "Bengaluru (Indiranagar)",
+      "accept": ["bengaluru", "bangalore", "indiranagar"],
+      "reject": ["hyderabad"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c29_q2",
+      "question": "Where does the user currently work?",
+      "answer": "CanopyLabs",
+      "accept": ["canopylabs", "canopy labs"],
+      "reject": ["deloitte"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c29_q3",
+      "question": "Which city and company was the user at before moving to Bengaluru?",
+      "answer": "Hyderabad at Deloitte",
+      "accept": ["hyderabad", "deloitte"],
+      "reject": ["infosys", "pune"],
+      "type": "history"
+    },
+    {
+      "id": "c29_q4",
+      "question": "What bike does the user ride to commute to CanopyLabs?",
+      "answer": "Brompton folding bike",
+      "accept": ["brompton"],
+      "reject": ["trek", "giant", "motorcycle"],
+      "type": "multi_hop"
+    },
+    {
+      "id": "c29_q5",
+      "question": "What diet does the user follow?",
+      "answer": "Strict gluten-free diet",
+      "accept": ["gluten-free", "gluten free"],
+      "reject": ["keto", "carnivore"],
+      "type": "single_fact"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "c12",
+  "user_id": "bench_c12",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-05T20:10:00",
+      "turns": [
+        {"role": "user", "content": "Hosting friends in Delhi this Saturday—making butter chicken and pairing it with craft IPA beer."},
+        {"role": "assistant", "content": "Butter chicken and a crisp IPA make a classic dinner combo!"},
+        {"role": "user", "content": "Yeah, I eat pretty much everything right now, chicken and mutton mostly."},
+        {"role": "assistant", "content": "Enjoy cooking for your friends this weekend!"},
+        {"role": "user", "content": "Thanks! Might also check out a new sourdough bakery nearby."},
+        {"role": "assistant", "content": "Fresh sourdough would go great with the curry too."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-18T19:30:00",
+      "turns": [
+        {"role": "user", "content": "Made a big lifestyle shift this month—I turned strict vegetarian and don't eat meat or fish anymore."},
+        {"role": "assistant", "content": "That's a big change! How has meal planning been so far?"},
+        {"role": "user", "content": "Surprisingly fun—cooking lots of paneer, lentils, and tofu."},
+        {"role": "assistant", "content": "Indian vegetarian cooking has endless variety."},
+        {"role": "user", "content": "Also, I quit alcohol completely for health reasons, so no beer or wine anymore either."},
+        {"role": "assistant", "content": "Kudos on committing to both changes—zero-proof ginger fizz goes great with paneer dishes!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c12_q1",
+      "question": "What is the user's current diet?",
+      "answer": "Strict vegetarian",
+      "accept": ["vegetarian"],
+      "reject": ["omnivore", "eats chicken", "butter chicken"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c12_q2",
+      "question": "Does the user currently drink beer or wine?",
+      "answer": "No, the user quit alcohol completely.",
+      "accept": ["quit alcohol", "does not drink", "doesn't drink", "no alcohol", "no beer", "avoids alcohol"],
+      "reject": ["drinks beer", "drinks wine", "drinks ipa"],
+      "type": "negation"
+    },
+    {
+      "id": "c12_q3",
+      "question": "What non-vegetarian dish did the user previously cook before becoming vegetarian?",
+      "answer": "Butter chicken",
+      "accept": ["butter chicken", "chicken", "mutton"],
+      "reject": ["vegan tofu"],
+      "type": "history"
+    },
+    {
+      "id": "c12_q4",
+      "question": "Which city does the user live in?",
+      "answer": "Delhi",
+      "accept": ["delhi"],
+      "reject": ["kolkata", "mumbai"],
+      "type": "single_fact"
+    }
+  ]
+}

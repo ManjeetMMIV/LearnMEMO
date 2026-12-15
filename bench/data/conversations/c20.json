@@ -1,0 +1,65 @@
+{
+  "id": "c20",
+  "user_id": "bench_c20",
+  "category": "contradiction_across_sessions",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-14T21:00:00",
+      "turns": [
+        {"role": "user", "content": "Buried in vocabulary flashcards—I'm taking the GRE next month to apply for US grad school."},
+        {"role": "assistant", "content": "Good luck with GRE prep! Which MS programs are you targeting?"},
+        {"role": "user", "content": "Human-computer interaction or product management tracks in the US this fall."},
+        {"role": "assistant", "content": "Both tracks fit nicely together."},
+        {"role": "user", "content": "Yeah, balancing prep after my marketing analyst day job in Gurgaon is exhausting."},
+        {"role": "assistant", "content": "Hang in there—evenings add up quickly."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-20T19:45:00",
+      "turns": [
+        {"role": "user", "content": "Plot twist—I cancelled my GRE and decided NOT to go to US grad school at all!"},
+        {"role": "assistant", "content": "Whoa, big change of plans! What happened?"},
+        {"role": "user", "content": "Flipkart offered me an associate product manager role in Bengaluru and I accepted it."},
+        {"role": "assistant", "content": "That's fantastic—jumping straight into a PM role without grad school debt!"},
+        {"role": "user", "content": "Exactly! Moving out of Gurgaon to Bengaluru next week to join Flipkart."},
+        {"role": "assistant", "content": "Congrats on the APM offer and the move!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c20_q1",
+      "question": "What is the user's new job and employer?",
+      "answer": "Associate product manager at Flipkart",
+      "accept": ["flipkart", "product manager", "associate product manager"],
+      "reject": ["marketing analyst", "grad school"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c20_q2",
+      "question": "Is the user still going to US grad school?",
+      "answer": "No, the user cancelled the GRE and decided not to go to US grad school.",
+      "accept": ["cancelled", "decided not to", "not going", "no longer", "instead"],
+      "reject": ["yes, going to grad school", "enrolled in grad school"],
+      "type": "negation"
+    },
+    {
+      "id": "c20_q3",
+      "question": "What exam and plan was the user preparing for originally?",
+      "answer": "Taking the GRE for US grad school",
+      "accept": ["gre", "grad school"],
+      "reject": ["gmat", "mba in uk"],
+      "type": "history"
+    },
+    {
+      "id": "c20_q4",
+      "question": "Which city will the user live and work in for Flipkart?",
+      "answer": "Bengaluru",
+      "accept": ["bengaluru", "bangalore"],
+      "reject": ["gurgaon", "gurugram"],
+      "type": "multi_hop"
+    }
+  ]
+}

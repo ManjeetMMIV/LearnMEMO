@@ -1,0 +1,65 @@
+{
+  "id": "c11",
+  "user_id": "bench_c11",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-13T09:30:00",
+      "turns": [
+        {"role": "user", "content": "Toronto snow slowed down my commute—I drive a Honda Civic from my downtown condo every morning."},
+        {"role": "assistant", "content": "Driving downtown in Toronto winter snow sounds stressful!"},
+        {"role": "user", "content": "Yeah, parking near King Street costs a fortune too."},
+        {"role": "assistant", "content": "Downtown parking rates can be brutal."},
+        {"role": "user", "content": "My condo lease downtown ends at the end of January, so I'm apartment hunting."},
+        {"role": "assistant", "content": "Good luck finding a spot with an easier commute!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-07T17:20:00",
+      "turns": [
+        {"role": "user", "content": "Moved out of the downtown condo into a quiet apartment near High Park!"},
+        {"role": "assistant", "content": "High Park is a wonderful neighborhood—lots of trails and trees."},
+        {"role": "user", "content": "Yes! Best part is I stopped driving to work completely—I take the TTC subway every day now."},
+        {"role": "assistant", "content": "No more winter parking headaches!"},
+        {"role": "user", "content": "Nope, I just keep the Civic parked for weekend grocery runs and take the subway to the office."},
+        {"role": "assistant", "content": "Sounds like a massive upgrade in daily peace of mind."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c11_q1",
+      "question": "Which Toronto neighborhood does the user live in now?",
+      "answer": "High Park",
+      "accept": ["high park"],
+      "reject": ["downtown condo"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c11_q2",
+      "question": "How does the user commute to work now?",
+      "answer": "Takes the TTC subway",
+      "accept": ["subway", "ttc"],
+      "reject": ["drives to work", "drives a honda"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c11_q3",
+      "question": "Does the user still drive to work every day?",
+      "answer": "No, the user stopped driving to work and takes the subway instead.",
+      "accept": ["stopped driving", "no longer drives to work", "doesn't drive to work", "does not drive to work", "takes the subway", "ttc"],
+      "reject": ["commutes by car", "yes, drives to work"],
+      "type": "negation"
+    },
+    {
+      "id": "c11_q4",
+      "question": "Where did the user live before moving near High Park?",
+      "answer": "A downtown condo in Toronto",
+      "accept": ["downtown", "condo"],
+      "reject": ["mississauga", "scarborough"],
+      "type": "history"
+    }
+  ]
+}

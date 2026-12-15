@@ -1,0 +1,65 @@
+{
+  "id": "c26",
+  "user_id": "bench_c26",
+  "category": "multi_valued_and_people",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-13T20:30:00",
+      "turns": [
+        {"role": "user", "content": "Looking through old travel albums—my favorite places I've visited are Kyoto and Ladakh."},
+        {"role": "assistant", "content": "Both Kyoto and Ladakh have unforgettable scenery!"},
+        {"role": "user", "content": "Medical note if we ever draft travel checklists: I'm allergic to kiwis and sulfa drugs."},
+        {"role": "assistant", "content": "Important to keep noted: allergies to kiwis and sulfa drugs."},
+        {"role": "user", "content": "Thanks, always carry antihistamines just in case."},
+        {"role": "assistant", "content": "Smart habit when traveling."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-04T09:50:00",
+      "turns": [
+        {"role": "user", "content": "Just got back from Iceland—Reykjavik is now on my favorite travel destinations list alongside Kyoto and Ladakh!"},
+        {"role": "assistant", "content": "Reykjavik in winter must have been magical—did you see the northern lights?"},
+        {"role": "user", "content": "Yes! My husband Sanjay teaches statistics at Melbourne University, and he got a week between semesters so we went together."},
+        {"role": "assistant", "content": "What a memorable break between university terms for you and Sanjay!"},
+        {"role": "user", "content": "It was freezing, though completely worth it."},
+        {"role": "assistant", "content": "Sounds like an incredible trip."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c26_q1",
+      "question": "What are the user's allergies?",
+      "answer": "Kiwis and sulfa drugs",
+      "accept": ["kiwi", "sulfa"],
+      "reject": ["penicillin", "peanuts"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c26_q2",
+      "question": "Besides Kyoto and Ladakh, what third destination is on the user's favorite travel list?",
+      "answer": "Reykjavik",
+      "accept": ["reykjavik"],
+      "reject": ["cairo", "cancun"],
+      "type": "preference"
+    },
+    {
+      "id": "c26_q3",
+      "question": "Which university does the user's husband Sanjay teach statistics at?",
+      "answer": "Melbourne University",
+      "accept": ["melbourne"],
+      "reject": ["sydney", "oxford"],
+      "type": "multi_hop"
+    },
+    {
+      "id": "c26_q4",
+      "question": "What subject does the user themselves teach or work in?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

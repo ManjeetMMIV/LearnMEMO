@@ -1,0 +1,65 @@
+{
+  "id": "c07",
+  "user_id": "bench_c07",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-10T10:00:00",
+      "turns": [
+        {"role": "user", "content": "Hey! Looking for quiet cafes near Bandra—I live in Mumbai right now."},
+        {"role": "assistant", "content": "Bandra has great spots like Subko and Boojee Cafe."},
+        {"role": "user", "content": "Nice, I usually work from cafes on Fridays. I'm a freelance UX researcher."},
+        {"role": "assistant", "content": "Freelance UX research sounds flexible and interesting!"},
+        {"role": "user", "content": "Yeah, though Mumbai rent is getting pretty steep lately."},
+        {"role": "assistant", "content": "Bandra rents are definitely famous for that."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-05T14:30:00",
+      "turns": [
+        {"role": "user", "content": "Big update—I packed up and moved to Pune yesterday!"},
+        {"role": "assistant", "content": "Congrats on the move! Which area of Pune did you settle in?"},
+        {"role": "user", "content": "I rented a sunny two-bedroom apartment in Baner, Pune."},
+        {"role": "assistant", "content": "Baner is lively with plenty of good food and workspace cafes."},
+        {"role": "user", "content": "Yes! So much greener and quieter than my old place in Mumbai."},
+        {"role": "assistant", "content": "Enjoy the extra space and calmer pace!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c07_q1",
+      "question": "Which city does the user live in now?",
+      "answer": "Pune (Baner, Pune)",
+      "accept": ["pune", "baner"],
+      "reject": ["mumbai", "bandra"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c07_q2",
+      "question": "Where did the user live before moving to Pune?",
+      "answer": "Mumbai",
+      "accept": ["mumbai", "bandra"],
+      "reject": ["delhi", "chennai"],
+      "type": "history"
+    },
+    {
+      "id": "c07_q3",
+      "question": "What is the user's occupation?",
+      "answer": "Freelance UX researcher",
+      "accept": ["ux researcher", "ux research"],
+      "reject": ["backend developer", "accountant"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c07_q4",
+      "question": "What is the user's favorite sport?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

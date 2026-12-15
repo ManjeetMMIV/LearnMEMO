@@ -1,0 +1,65 @@
+{
+  "id": "c14",
+  "user_id": "bench_c14",
+  "category": "explicit_correction",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-14T10:30:00",
+      "turns": [
+        {"role": "user", "content": "Planning a trip to visit my brother Rohan next month."},
+        {"role": "assistant", "content": "Nice! Where are you flying to see Rohan?"},
+        {"role": "user", "content": "Booking a flight to Munich—actually wait, sorry, my brother's name is Rahul, not Rohan! Autocorrect messed that up."},
+        {"role": "assistant", "content": "Haha, got it—your brother Rahul, not Rohan!"},
+        {"role": "user", "content": "Thanks! Also checking hotel prices near central Munich."},
+        {"role": "assistant", "content": "Munich has good transit near Hauptbahnhof."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-29T11:15:00",
+      "turns": [
+        {"role": "user", "content": "Wait—checking my itinerary again, my flight is actually to Frankfurt, not Munich."},
+        {"role": "assistant", "content": "Good catch! So you're flying to Frankfurt to visit Rahul?"},
+        {"role": "user", "content": "Yep, Rahul works in Frankfurt and I'll stay at his place there."},
+        {"role": "assistant", "content": "Even better—no hotel needed then!"},
+        {"role": "user", "content": "True! I'm flying out of Mumbai, so just picking up some Indian snacks before my flight."},
+        {"role": "assistant", "content": "Safe travels from Mumbai to Frankfurt!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c14_q1",
+      "question": "What is the user's brother's name?",
+      "answer": "Rahul",
+      "accept": ["rahul"],
+      "reject": ["rohan"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c14_q2",
+      "question": "Which German city is the user flying to?",
+      "answer": "Frankfurt",
+      "accept": ["frankfurt"],
+      "reject": ["munich"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c14_q3",
+      "question": "Which German city was mistakenly mentioned before the user corrected it to Frankfurt?",
+      "answer": "Munich",
+      "accept": ["munich"],
+      "reject": ["berlin", "hamburg"],
+      "type": "history"
+    },
+    {
+      "id": "c14_q4",
+      "question": "Which city is the user flying from?",
+      "answer": "Mumbai",
+      "accept": ["mumbai"],
+      "reject": ["delhi", "pune"],
+      "type": "single_fact"
+    }
+  ]
+}
