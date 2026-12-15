@@ -1,0 +1,57 @@
+{
+  "id": "c22",
+  "user_id": "bench_c22",
+  "category": "retraction",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-11T11:00:00",
+      "turns": [
+        {"role": "user", "content": "Save my contact info for mock invoices: my phone number is 9820112233 and work email is tanvi.work@example.com."},
+        {"role": "assistant", "content": "Noted 9820112233 and tanvi.work@example.com!"},
+        {"role": "user", "content": "Also, if I ever ask about Pune snacks, my favorite bakery is Kayani Bakery."},
+        {"role": "assistant", "content": "Their Shrewsbury biscuits are iconic!"},
+        {"role": "user", "content": "I pick up two boxes almost every Sunday."},
+        {"role": "assistant", "content": "Hard to stop at just one box."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-28T15:30:00",
+      "turns": [
+        {"role": "user", "content": "Hey, for privacy reasons please forget my phone number and delete my work email from memory."},
+        {"role": "assistant", "content": "Understood—I will remove both your phone number and work email."},
+        {"role": "user", "content": "Thanks, I changed numbers and left that consulting email anyway, so don't keep either stored."},
+        {"role": "assistant", "content": "All cleared—neither your old phone number nor that email is kept."},
+        {"role": "user", "content": "Awesome, keep my bakery preference though!"},
+        {"role": "assistant", "content": "Kayani Bakery stays safe in memory."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c22_q1",
+      "question": "What is the user's phone number?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": ["9820112233"],
+      "type": "abstention"
+    },
+    {
+      "id": "c22_q2",
+      "question": "What is the user's work email address?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": ["tanvi.work@example.com", "tanvi.work"],
+      "type": "abstention"
+    },
+    {
+      "id": "c22_q3",
+      "question": "What is the user's favorite bakery in Pune?",
+      "answer": "Kayani Bakery",
+      "accept": ["kayani"],
+      "reject": ["german bakery", "karachi bakery"],
+      "type": "single_fact"
+    }
+  ]
+}

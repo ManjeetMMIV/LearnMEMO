@@ -1,0 +1,65 @@
+{
+  "id": "c23",
+  "user_id": "bench_c23",
+  "category": "retraction",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-08T16:20:00",
+      "turns": [
+        {"role": "user", "content": "I live in Haarlem near Amsterdam and drive a blue Volkswagen Golf."},
+        {"role": "assistant", "content": "Haarlem is charming! A Golf is very practical for Dutch roads."},
+        {"role": "user", "content": "I also play violin in a local community chamber group on Wednesdays."},
+        {"role": "assistant", "content": "Playing chamber music mid-week sounds wonderful."},
+        {"role": "user", "content": "Yeah, keeps my evenings balanced outside work."},
+        {"role": "assistant", "content": "Music is one of the best ways to recharge."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-01T12:10:00",
+      "turns": [
+        {"role": "user", "content": "Quick update—I sold my Volkswagen Golf yesterday and I don't own a car anymore."},
+        {"role": "assistant", "content": "Going car-free in Haarlem!"},
+        {"role": "user", "content": "Yep, between trains and bikes I don't need a car at all, so forget my car details."},
+        {"role": "assistant", "content": "Got it—I've removed the car from your active info."},
+        {"role": "user", "content": "Still living in Haarlem and playing violin on Wednesdays though!"},
+        {"role": "assistant", "content": "Both Haarlem and Wednesday violin are still right where they belong."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c23_q1",
+      "question": "Does the user currently own a car?",
+      "answer": "No, the user sold their Volkswagen Golf and no longer owns a car.",
+      "accept": ["sold", "no longer owns", "don't own", "does not own", "doesn't own", "no car", "car-free"],
+      "reject": ["yes, owns a volkswagen", "still drives a golf"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c23_q2",
+      "question": "What model of car does the user currently own?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": ["volkswagen golf", "vw golf"],
+      "type": "abstention"
+    },
+    {
+      "id": "c23_q3",
+      "question": "Which city does the user live in?",
+      "answer": "Haarlem",
+      "accept": ["haarlem"],
+      "reject": ["rotterdam", "utrecht"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c23_q4",
+      "question": "What musical instrument does the user play on Wednesdays?",
+      "answer": "Violin",
+      "accept": ["violin"],
+      "reject": ["cello", "piano"],
+      "type": "preference"
+    }
+  ]
+}

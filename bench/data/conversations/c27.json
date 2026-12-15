@@ -1,0 +1,67 @@
+{
+  "id": "c27",
+  "user_id": "bench_c27",
+  "category": "trivia_and_noise",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-03T13:10:00",
+      "turns": [
+        {"role": "user", "content": "Hey! How's it going today?"},
+        {"role": "assistant", "content": "Doing great! How is your day shaping up?"},
+        {"role": "user", "content": "Ugh, I'm super tired after lunch and stuck in traffic on Outer Ring Road right now."},
+        {"role": "assistant", "content": "Outer Ring Road traffic after lunch is rough—hope it clears up soon!"},
+        {"role": "user", "content": "Anyway, fun random note: I've played acoustic guitar for eight years, though I'm allergic to dust mites so cleaning my gear makes me sneeze."},
+        {"role": "assistant", "content": "Acoustic guitar for eight years is impressive! Microfiber cloths might help keep dust down."},
+        {"role": "user", "content": "Oh also, I watched a crazy 2007 cricket match highlight clip this morning."},
+        {"role": "assistant", "content": "Classic 2007 highlights never get old!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-25T16:00:00",
+      "turns": [
+        {"role": "user", "content": "Bored on a rainy Sunday afternoon—any relaxing ideas?"},
+        {"role": "assistant", "content": "Want me to note a plan for you to join a weekly Sunday pottery workshop?"},
+        {"role": "user", "content": "No thanks, pottery is definitely not my thing—I'll just practice fingerstyle guitar."},
+        {"role": "assistant", "content": "Fair enough, fingerstyle guitar sounds much better suited to you!"},
+        {"role": "user", "content": "Haha yeah, maybe grab a quick chai later."},
+        {"role": "assistant", "content": "Enjoy the tea and music!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c27_q1",
+      "question": "What musical instrument does the user play?",
+      "answer": "Acoustic guitar",
+      "accept": ["guitar"],
+      "reject": ["piano", "drums"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c27_q2",
+      "question": "What is the user allergic to?",
+      "answer": "Dust mites",
+      "accept": ["dust mite", "dust"],
+      "reject": ["pollen", "shellfish"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c27_q3",
+      "question": "Did the user sign up for a weekly Sunday pottery workshop?",
+      "answer": "No, the user declined the pottery workshop suggestion.",
+      "accept": ["declined", "not my thing", "no thanks", "didn't", "did not", "no pottery"],
+      "reject": ["yes, signed up", "enjoys pottery workshop"],
+      "type": "negation"
+    },
+    {
+      "id": "c27_q4",
+      "question": "What is the user's current job title?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

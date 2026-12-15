@@ -1,0 +1,65 @@
+{
+  "id": "c08",
+  "user_id": "bench_c08",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-08T11:20:00",
+      "turns": [
+        {"role": "user", "content": "Preparing for performance reviews—I work as a data engineer at Infosys."},
+        {"role": "assistant", "content": "Good luck! What stack does your team use at Infosys?"},
+        {"role": "user", "content": "Mostly Spark and Airflow pipelines in Bengaluru."},
+        {"role": "assistant", "content": "Solid data engineering toolkit."},
+        {"role": "user", "content": "Yeah, though I've been eyeing fintech product companies lately."},
+        {"role": "assistant", "content": "Bengaluru has tons of fintech openings right now."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-12T19:00:00",
+      "turns": [
+        {"role": "user", "content": "Good news—I left Infosys and started my new job at Razorpay this Monday!"},
+        {"role": "assistant", "content": "Congratulations on joining Razorpay! Same role or a new title?"},
+        {"role": "user", "content": "They brought me on as a senior analytics engineer on the payments risk team."},
+        {"role": "assistant", "content": "Awesome step up into fintech risk analytics!"},
+        {"role": "user", "content": "First week onboarding has been super fast-paced so far."},
+        {"role": "assistant", "content": "Exciting start—wishing you a great first month!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c08_q1",
+      "question": "Where does the user currently work?",
+      "answer": "Razorpay",
+      "accept": ["razorpay"],
+      "reject": ["infosys"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c08_q2",
+      "question": "What is the user's current job title?",
+      "answer": "Senior analytics engineer",
+      "accept": ["senior analytics engineer", "analytics engineer"],
+      "reject": ["data engineer"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c08_q3",
+      "question": "Who did the user work for before joining Razorpay?",
+      "answer": "Infosys",
+      "accept": ["infosys"],
+      "reject": ["wipro", "tcs"],
+      "type": "history"
+    },
+    {
+      "id": "c08_q4",
+      "question": "Which city is the user's current Razorpay job based in?",
+      "answer": "Bengaluru",
+      "accept": ["bengaluru", "bangalore"],
+      "reject": ["mumbai", "hyderabad"],
+      "type": "multi_hop"
+    }
+  ]
+}

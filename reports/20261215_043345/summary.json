@@ -1,0 +1,654 @@
+{
+  "timestamp": "20261215_043345",
+  "note": "Tuned extract/reconcile prompts + UPDATE/negation guards",
+  "conversations": 30,
+  "questions_per_system": 122,
+  "chat_model": "gpt-4o-mini",
+  "embed_model": "text-embedding-3-small",
+  "judge_enabled": true,
+  "query_rewrite": false,
+  "seed": 42,
+  "k": 8,
+  "systems": {
+    "memlayer": {
+      "system": "memlayer",
+      "total_questions": 122,
+      "accuracy": 0.9098,
+      "overall_accuracy": 0.9098,
+      "llm_accuracy": 0.918,
+      "updated_fact_accuracy": 0.9333,
+      "stale_rate": 0.0,
+      "llm_stale_rate": 0.0,
+      "hit_at_k": 0.951,
+      "abstention_accuracy": 1.0,
+      "avg_latency_ms": 919.28,
+      "prompt_tokens": 581136,
+      "completion_tokens": 24715,
+      "embedding_tokens": 2069,
+      "total_tokens": 607920,
+      "cache_hits": 254,
+      "estimated_cost_usd": 0.102041,
+      "by_type": {
+        "abstention": {
+          "count": 20,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": null
+        },
+        "history": {
+          "count": 15,
+          "accuracy": 1.0,
+          "llm_accuracy": 0.8667,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_hop": {
+          "count": 8,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "negation": {
+          "count": 13,
+          "accuracy": 0.6154,
+          "llm_accuracy": 0.8462,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.7692
+        },
+        "preference": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "single_fact": {
+          "count": 24,
+          "accuracy": 0.8333,
+          "llm_accuracy": 0.8333,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "updated_fact": {
+          "count": 30,
+          "accuracy": 0.9333,
+          "llm_accuracy": 0.9333,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.9333
+        }
+      },
+      "by_category": {
+        "changing_fact": {
+          "count": 28,
+          "accuracy": 0.9286,
+          "llm_accuracy": 0.8929,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.96
+        },
+        "contradiction_across_sessions": {
+          "count": 16,
+          "accuracy": 0.8125,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.9333
+        },
+        "explicit_correction": {
+          "count": 16,
+          "accuracy": 0.9375,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "long_multi_session": {
+          "count": 10,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_valued_and_people": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "retraction": {
+          "count": 8,
+          "accuracy": 0.875,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.8
+        },
+        "stable_preference": {
+          "count": 24,
+          "accuracy": 0.9167,
+          "llm_accuracy": 0.9583,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "trivia_and_noise": {
+          "count": 8,
+          "accuracy": 0.75,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.6667
+        }
+      }
+    },
+    "no_supersession": {
+      "system": "no_supersession",
+      "total_questions": 122,
+      "accuracy": 0.9262,
+      "overall_accuracy": 0.9262,
+      "llm_accuracy": 0.9426,
+      "updated_fact_accuracy": 1.0,
+      "stale_rate": 0.0082,
+      "llm_stale_rate": 0.0082,
+      "hit_at_k": 0.9804,
+      "abstention_accuracy": 0.95,
+      "avg_latency_ms": 716.15,
+      "prompt_tokens": 135964,
+      "completion_tokens": 4930,
+      "embedding_tokens": 203,
+      "total_tokens": 141097,
+      "cache_hits": 562,
+      "estimated_cost_usd": 0.023357,
+      "by_type": {
+        "abstention": {
+          "count": 20,
+          "accuracy": 0.95,
+          "llm_accuracy": 0.95,
+          "stale_rate": 0.05,
+          "hit_at_k": null
+        },
+        "history": {
+          "count": 15,
+          "accuracy": 0.9333,
+          "llm_accuracy": 0.8667,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_hop": {
+          "count": 8,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "negation": {
+          "count": 13,
+          "accuracy": 0.6923,
+          "llm_accuracy": 0.9231,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.8462
+        },
+        "preference": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "single_fact": {
+          "count": 24,
+          "accuracy": 0.875,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "updated_fact": {
+          "count": 30,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        }
+      },
+      "by_category": {
+        "changing_fact": {
+          "count": 28,
+          "accuracy": 0.9286,
+          "llm_accuracy": 0.9286,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "contradiction_across_sessions": {
+          "count": 16,
+          "accuracy": 0.875,
+          "llm_accuracy": 0.9375,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "explicit_correction": {
+          "count": 16,
+          "accuracy": 0.9375,
+          "llm_accuracy": 0.9375,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "long_multi_session": {
+          "count": 10,
+          "accuracy": 0.9,
+          "llm_accuracy": 0.8,
+          "stale_rate": 0.1,
+          "hit_at_k": 1.0
+        },
+        "multi_valued_and_people": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "retraction": {
+          "count": 8,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "stable_preference": {
+          "count": 24,
+          "accuracy": 0.9583,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "trivia_and_noise": {
+          "count": 8,
+          "accuracy": 0.75,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.6667
+        }
+      }
+    },
+    "raw_rag": {
+      "system": "raw_rag",
+      "total_questions": 122,
+      "accuracy": 0.9754,
+      "overall_accuracy": 0.9754,
+      "llm_accuracy": 0.9754,
+      "updated_fact_accuracy": 0.9667,
+      "stale_rate": 0.0,
+      "llm_stale_rate": 0.0,
+      "hit_at_k": 1.0,
+      "abstention_accuracy": 0.95,
+      "avg_latency_ms": 7.62,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "embedding_tokens": 0,
+      "total_tokens": 0,
+      "cache_hits": 656,
+      "estimated_cost_usd": 0.0,
+      "by_type": {
+        "abstention": {
+          "count": 20,
+          "accuracy": 0.95,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": null
+        },
+        "history": {
+          "count": 15,
+          "accuracy": 1.0,
+          "llm_accuracy": 0.8667,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_hop": {
+          "count": 8,
+          "accuracy": 0.875,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "negation": {
+          "count": 13,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "preference": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "single_fact": {
+          "count": 24,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "updated_fact": {
+          "count": 30,
+          "accuracy": 0.9667,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        }
+      },
+      "by_category": {
+        "changing_fact": {
+          "count": 28,
+          "accuracy": 0.9643,
+          "llm_accuracy": 0.9286,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "contradiction_across_sessions": {
+          "count": 16,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "explicit_correction": {
+          "count": 16,
+          "accuracy": 1.0,
+          "llm_accuracy": 0.9375,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "long_multi_session": {
+          "count": 10,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_valued_and_people": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "retraction": {
+          "count": 8,
+          "accuracy": 0.75,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "stable_preference": {
+          "count": 24,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "trivia_and_noise": {
+          "count": 8,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        }
+      }
+    },
+    "full_history": {
+      "system": "full_history",
+      "total_questions": 122,
+      "accuracy": 0.9754,
+      "overall_accuracy": 0.9754,
+      "llm_accuracy": 0.9836,
+      "updated_fact_accuracy": 0.9667,
+      "stale_rate": 0.0,
+      "llm_stale_rate": 0.0,
+      "hit_at_k": 1.0,
+      "abstention_accuracy": 0.95,
+      "avg_latency_ms": 3.29,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "embedding_tokens": 0,
+      "total_tokens": 0,
+      "cache_hits": 122,
+      "estimated_cost_usd": 0.0,
+      "by_type": {
+        "abstention": {
+          "count": 20,
+          "accuracy": 0.95,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": null
+        },
+        "history": {
+          "count": 15,
+          "accuracy": 1.0,
+          "llm_accuracy": 0.9333,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_hop": {
+          "count": 8,
+          "accuracy": 0.875,
+          "llm_accuracy": 0.875,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "negation": {
+          "count": 13,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "preference": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "single_fact": {
+          "count": 24,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "updated_fact": {
+          "count": 30,
+          "accuracy": 0.9667,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        }
+      },
+      "by_category": {
+        "changing_fact": {
+          "count": 28,
+          "accuracy": 0.9643,
+          "llm_accuracy": 0.9643,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "contradiction_across_sessions": {
+          "count": 16,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "explicit_correction": {
+          "count": 16,
+          "accuracy": 1.0,
+          "llm_accuracy": 0.9375,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "long_multi_session": {
+          "count": 10,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "multi_valued_and_people": {
+          "count": 12,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "retraction": {
+          "count": 8,
+          "accuracy": 0.75,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "stable_preference": {
+          "count": 24,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        },
+        "trivia_and_noise": {
+          "count": 8,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 1.0
+        }
+      }
+    },
+    "no_memory": {
+      "system": "no_memory",
+      "total_questions": 122,
+      "accuracy": 0.1639,
+      "overall_accuracy": 0.1639,
+      "llm_accuracy": 0.1639,
+      "updated_fact_accuracy": 0.0,
+      "stale_rate": 0.0,
+      "llm_stale_rate": 0.0,
+      "hit_at_k": 0.0,
+      "abstention_accuracy": 1.0,
+      "avg_latency_ms": 1.92,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "embedding_tokens": 0,
+      "total_tokens": 0,
+      "cache_hits": 122,
+      "estimated_cost_usd": 0.0,
+      "by_type": {
+        "abstention": {
+          "count": 20,
+          "accuracy": 1.0,
+          "llm_accuracy": 1.0,
+          "stale_rate": 0.0,
+          "hit_at_k": null
+        },
+        "history": {
+          "count": 15,
+          "accuracy": 0.0,
+          "llm_accuracy": 0.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "multi_hop": {
+          "count": 8,
+          "accuracy": 0.0,
+          "llm_accuracy": 0.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "negation": {
+          "count": 13,
+          "accuracy": 0.0,
+          "llm_accuracy": 0.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "preference": {
+          "count": 12,
+          "accuracy": 0.0,
+          "llm_accuracy": 0.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "single_fact": {
+          "count": 24,
+          "accuracy": 0.0,
+          "llm_accuracy": 0.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "updated_fact": {
+          "count": 30,
+          "accuracy": 0.0,
+          "llm_accuracy": 0.0,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        }
+      },
+      "by_category": {
+        "changing_fact": {
+          "count": 28,
+          "accuracy": 0.1071,
+          "llm_accuracy": 0.1071,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "contradiction_across_sessions": {
+          "count": 16,
+          "accuracy": 0.0625,
+          "llm_accuracy": 0.0625,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "explicit_correction": {
+          "count": 16,
+          "accuracy": 0.0625,
+          "llm_accuracy": 0.0625,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "long_multi_session": {
+          "count": 10,
+          "accuracy": 0.1,
+          "llm_accuracy": 0.1,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "multi_valued_and_people": {
+          "count": 12,
+          "accuracy": 0.25,
+          "llm_accuracy": 0.25,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "retraction": {
+          "count": 8,
+          "accuracy": 0.375,
+          "llm_accuracy": 0.375,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "stable_preference": {
+          "count": 24,
+          "accuracy": 0.25,
+          "llm_accuracy": 0.25,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        },
+        "trivia_and_noise": {
+          "count": 8,
+          "accuracy": 0.25,
+          "llm_accuracy": 0.25,
+          "stale_rate": 0.0,
+          "hit_at_k": 0.0
+        }
+      }
+    }
+  }
+}

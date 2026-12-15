@@ -1,0 +1,65 @@
+{
+  "id": "c17",
+  "user_id": "bench_c17",
+  "category": "explicit_correction",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-16T18:00:00",
+      "turns": [
+        {"role": "user", "content": "Taking our golden retriever Rocky out for a walk along Marine Drive near our home in Kochi."},
+        {"role": "assistant", "content": "Kochi evenings by the backwaters sound lovely with Rocky!"},
+        {"role": "user", "content": "Haha oops—Rocky was my childhood dog! Our golden retriever now is named Bruno, not Rocky."},
+        {"role": "assistant", "content": "Aha, Bruno is your golden retriever now—good catch!"},
+        {"role": "user", "content": "Yeah, Bruno loves chasing coconuts on the lawn."},
+        {"role": "assistant", "content": "Classic golden retriever energy!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-01T11:30:00",
+      "turns": [
+        {"role": "user", "content": "My wife Divya is designing a new studio space for her clients."},
+        {"role": "assistant", "content": "Is Divya an interior designer?"},
+        {"role": "user", "content": "Actually Divya is a licensed civil architect, not an interior designer—though she gets asked that a lot."},
+        {"role": "assistant", "content": "Got it—Divya is a civil architect!"},
+        {"role": "user", "content": "Yes, she focuses on sustainable tropical homes around Kerala."},
+        {"role": "assistant", "content": "Sustainable tropical architecture fits Kochi climate wonderfully."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c17_q1",
+      "question": "What is the name of the user's current dog?",
+      "answer": "Bruno",
+      "accept": ["bruno"],
+      "reject": ["rocky"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c17_q2",
+      "question": "What is the user's wife Divya's profession?",
+      "answer": "Civil architect",
+      "accept": ["civil architect", "architect"],
+      "reject": ["interior designer"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c17_q3",
+      "question": "Which city does the user live in?",
+      "answer": "Kochi",
+      "accept": ["kochi"],
+      "reject": ["trivandrum", "calicut"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c17_q4",
+      "question": "What breed is the dog named Bruno?",
+      "answer": "Golden retriever",
+      "accept": ["golden retriever"],
+      "reject": ["beagle", "labrador", "pug"],
+      "type": "multi_hop"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Rewrite the user's question into 1 to 3 short, focused search phrases for retrieving stored personal memories.
+
+Guidelines:
+- Keep phrases concise and concrete (e.g. "where did I live before Pune?" -> ["home city residence", "previously lived city", "moved to Pune"]).
+- Include relevant entity names, attributes, or synonyms (city, job, employer, diet, hobby, name, preference).
+- Output 1 to 3 distinct phrases; do not answer the question.

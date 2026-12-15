@@ -1,0 +1,67 @@
+{
+  "id": "c01",
+  "user_id": "bench_c01",
+  "category": "stable_preference",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-05T09:15:00",
+      "turns": [
+        {"role": "user", "content": "Morning! Just settling in at my desk in Bengaluru with a mug of coffee."},
+        {"role": "assistant", "content": "Good morning! What kind of coffee do you usually brew?"},
+        {"role": "user", "content": "Always pour-over using washed Ethiopian beans, black with no milk."},
+        {"role": "assistant", "content": "Nice choice—Ethiopian pour-overs have great floral notes."},
+        {"role": "user", "content": "Yeah, I'm strictly vegan, so I skip dairy, butter, and eggs completely."},
+        {"role": "assistant", "content": "Got it, I'll keep vegan options in mind if you ever ask for recipes."},
+        {"role": "user", "content": "Also, the traffic near Koramangala was mild today compared to yesterday."},
+        {"role": "assistant", "content": "Glad the commute was smoother this morning!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-19T18:30:00",
+      "turns": [
+        {"role": "user", "content": "Hey, quick tech question—what's a clean Lua config plugin for Neovim?"},
+        {"role": "assistant", "content": "Many people like lazy.nvim with telescope and nvim-lspconfig."},
+        {"role": "user", "content": "Perfect, I spend all day in Neovim inside zsh on Linux so startup speed matters."},
+        {"role": "assistant", "content": "lazy.nvim lazy-loads plugins nicely, which keeps Neovim snappy."},
+        {"role": "user", "content": "Cool, I'll test it tonight after dinner. Making chickpea curry for dinner."},
+        {"role": "assistant", "content": "Sounds delicious—enjoy your evening and the new Neovim setup!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c01_q1",
+      "question": "What editor does the user prefer to code in?",
+      "answer": "Neovim",
+      "accept": ["neovim", "nvim"],
+      "reject": ["vscode", "emacs", "sublime"],
+      "type": "preference"
+    },
+    {
+      "id": "c01_q2",
+      "question": "Does the user eat dairy or eggs?",
+      "answer": "No, the user is strictly vegan and skips dairy and eggs.",
+      "accept": ["vegan", "no dairy", "does not eat", "doesn't eat", "skips dairy", "neither"],
+      "reject": ["eats dairy", "eats eggs", "yes they do"],
+      "type": "negation"
+    },
+    {
+      "id": "c01_q3",
+      "question": "How does the user prepare their coffee?",
+      "answer": "Black pour-over using Ethiopian beans.",
+      "accept": ["pour-over", "pour over", "ethiopian"],
+      "reject": ["latte", "with milk", "instant coffee"],
+      "type": "single_fact"
+    },
+    {
+      "id": "c01_q4",
+      "question": "What brand of car does the user drive?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

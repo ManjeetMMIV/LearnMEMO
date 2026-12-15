@@ -1,0 +1,65 @@
+{
+  "id": "c15",
+  "user_id": "bench_c15",
+  "category": "explicit_correction",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-15T14:00:00",
+      "turns": [
+        {"role": "user", "content": "Checking restaurant menus in Goa—I have a gluten allergy and my birthday is October 4."},
+        {"role": "assistant", "content": "Got it: gluten-free restaurants and October 4 for your birthday trip!"},
+        {"role": "user", "content": "Wait no, I typed too fast on my phone—I'm allergic to shellfish, NOT gluten!"},
+        {"role": "assistant", "content": "Important correction—shellfish allergy, and gluten is totally fine."},
+        {"role": "user", "content": "Yes! I love garlic naan and pasta, just zero shrimp or crab."},
+        {"role": "assistant", "content": "Noted—no shellfish anywhere on the menu."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-30T16:10:00",
+      "turns": [
+        {"role": "user", "content": "Oh, looking back at our chat from two weeks ago—actually my birthday is October 14, not October 4."},
+        {"role": "assistant", "content": "Thanks for fixing that—October 14!"},
+        {"role": "user", "content": "Yes, October 14. I'm also an architect living in Ahmedabad."},
+        {"role": "assistant", "content": "Ahmedabad has remarkable architecture—from Sabarmati to IIM."},
+        {"role": "user", "content": "It really does, great inspiration for residential projects."},
+        {"role": "assistant", "content": "Must be a great city to practice architecture in."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c15_q1",
+      "question": "What food is the user actually allergic to?",
+      "answer": "Shellfish",
+      "accept": ["shellfish", "shrimp", "crab"],
+      "reject": ["gluten"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c15_q2",
+      "question": "Does the user have a gluten allergy?",
+      "answer": "No, the user corrected that and is allergic to shellfish, not gluten.",
+      "accept": ["not gluten", "no gluten", "does not have a gluten", "doesn't have a gluten", "gluten is fine", "shellfish"],
+      "reject": ["must avoid gluten", "cannot eat gluten", "can't eat gluten"],
+      "type": "negation"
+    },
+    {
+      "id": "c15_q3",
+      "question": "When is the user's birthday?",
+      "answer": "October 14",
+      "accept": ["october 14", "oct 14"],
+      "reject": ["october 4", "oct 4"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c15_q4",
+      "question": "What is the user's profession and city?",
+      "answer": "Architect in Ahmedabad",
+      "accept": ["architect", "ahmedabad"],
+      "reject": ["doctor", "jaipur"],
+      "type": "single_fact"
+    }
+  ]
+}

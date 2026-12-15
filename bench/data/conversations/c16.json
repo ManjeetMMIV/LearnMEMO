@@ -1,0 +1,65 @@
+{
+  "id": "c16",
+  "user_id": "bench_c16",
+  "category": "explicit_correction",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-10T09:00:00",
+      "turns": [
+        {"role": "user", "content": "Setting up calendar blocks—my daily team standup is at 10:30 AM EST."},
+        {"role": "assistant", "content": "Got it, 10:30 AM EST for your daily standup."},
+        {"role": "user", "content": "Wait, sorry, I checked the invite—it's actually at 9:30 AM EST, not 10:30 AM."},
+        {"role": "assistant", "content": "Updated to 9:30 AM EST!"},
+        {"role": "user", "content": "Thanks! Today was chaotic—our office printer broke right before the demo."},
+        {"role": "assistant", "content": "Murphy's law always strikes right before demos!"}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-26T13:45:00",
+      "turns": [
+        {"role": "user", "content": "Heading to lunch near our office on Queen Street West in Toronto."},
+        {"role": "assistant", "content": "Queen Street West has tons of great lunch spots."},
+        {"role": "user", "content": "Oh wait, I misspoke—we moved offices last month, so we're actually on King Street West now, not Queen Street."},
+        {"role": "assistant", "content": "Got it, King Street West now!"},
+        {"role": "user", "content": "Yep, right next to Spadina Avenue."},
+        {"role": "assistant", "content": "King and Spadina is a super central area."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c16_q1",
+      "question": "What time is the user's daily team standup?",
+      "answer": "9:30 AM EST",
+      "accept": ["9:30"],
+      "reject": ["10:30"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c16_q2",
+      "question": "Which street is the user's office located on?",
+      "answer": "King Street West",
+      "accept": ["king street", "king st"],
+      "reject": ["queen street", "queen st"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c16_q3",
+      "question": "Which street was the user's office on before they moved to King Street West?",
+      "answer": "Queen Street West",
+      "accept": ["queen street", "queen st"],
+      "reject": ["yonge street", "bay street"],
+      "type": "history"
+    },
+    {
+      "id": "c16_q4",
+      "question": "What is the user's manager's name?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}

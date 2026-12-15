@@ -1,0 +1,65 @@
+{
+  "id": "c19",
+  "user_id": "bench_c19",
+  "category": "contradiction_across_sessions",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-12T17:15:00",
+      "turns": [
+        {"role": "user", "content": "Just got my manual Mazda Miata back from its oil change in Austin, where I live."},
+        {"role": "assistant", "content": "A manual Miata is such a fun driver's car!"},
+        {"role": "user", "content": "Yeah, I love stick-shift sports cars and weekend hill country drives."},
+        {"role": "assistant", "content": "Austin hill country roads were made for a Miata."},
+        {"role": "user", "content": "Also thinking about upgrading my garage storage soon."},
+        {"role": "assistant", "content": "Wall racks free up a surprising amount of floor space."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-10T18:30:00",
+      "turns": [
+        {"role": "user", "content": "Need advice on installing a Level 2 home EV charger—I traded in my Miata for a Hyundai Ioniq 5!"},
+        {"role": "assistant", "content": "Big switch from a Miata to an electric Ioniq 5! What made you trade it?"},
+        {"role": "user", "content": "Needed real cargo space and wanted zero gas stations, so the Ioniq 5 is my only car now."},
+        {"role": "assistant", "content": "Makes total sense—for a Level 2 charger, a 48A hardwired unit on a 60A circuit works great."},
+        {"role": "user", "content": "Awesome, calling an electrician in Austin tomorrow morning."},
+        {"role": "assistant", "content": "Enjoy smooth electric driving!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c19_q1",
+      "question": "What car does the user currently own?",
+      "answer": "Hyundai Ioniq 5",
+      "accept": ["ioniq 5", "hyundai ioniq"],
+      "reject": ["miata", "mazda"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c19_q2",
+      "question": "What car did the user own before getting the Hyundai Ioniq 5?",
+      "answer": "Manual Mazda Miata",
+      "accept": ["miata", "mazda"],
+      "reject": ["civic", "corolla"],
+      "type": "history"
+    },
+    {
+      "id": "c19_q3",
+      "question": "Does the user still drive a gas-powered Mazda Miata?",
+      "answer": "No, the user traded in the Miata for an electric Hyundai Ioniq 5.",
+      "accept": ["traded", "no longer", "does not drive", "doesn't drive", "ioniq 5", "electric"],
+      "reject": ["yes, drives a miata", "only car is the miata"],
+      "type": "negation"
+    },
+    {
+      "id": "c19_q4",
+      "question": "Which city does the user live in?",
+      "answer": "Austin",
+      "accept": ["austin"],
+      "reject": ["dallas", "houston"],
+      "type": "single_fact"
+    }
+  ]
+}

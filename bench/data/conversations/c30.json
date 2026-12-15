@@ -1,0 +1,121 @@
+{
+  "id": "c30",
+  "user_id": "bench_c30",
+  "category": "long_multi_session",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-02T07:30:00",
+      "turns": [
+        {"role": "user", "content": "Happy New Year! I'm living in Chennai and training for a 10K run using a Garmin Forerunner 265."},
+        {"role": "assistant", "content": "Happy New Year! The Forerunner 265 has a super crisp AMOLED screen for pace tracking."},
+        {"role": "user", "content": "Yeah, I love it. Also my brother Arun lives in Toronto right now."},
+        {"role": "assistant", "content": "Must be quite a timezone gap between Chennai and Toronto!"},
+        {"role": "user", "content": "Definitely—calls happen either early morning or late night."},
+        {"role": "assistant", "content": "At least video calls bridge the distance."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-01-11T19:00:00",
+      "turns": [
+        {"role": "user", "content": "Applying for research fellowships—my faculty advisor is Dr. Chen."},
+        {"role": "assistant", "content": "Best of luck with the fellowship applications!"},
+        {"role": "user", "content": "Oops, typo—my advisor's surname is Dr. Tan, not Dr. Chen!"},
+        {"role": "assistant", "content": "Got it, Dr. Tan!"},
+        {"role": "user", "content": "Also, if I ever ask about phone backups, my Chennai landline was 044-24567890."},
+        {"role": "assistant", "content": "Noted your advisor Dr. Tan and the Chennai landline."}
+      ]
+    },
+    {
+      "session_id": "s3",
+      "timestamp": "2026-01-24T10:15:00",
+      "turns": [
+        {"role": "user", "content": "Sprained my right knee badly—my physio told me to quit running completely and switch to lap swimming."},
+        {"role": "assistant", "content": "Sorry about the knee sprain! Lap swimming is wonderful zero-impact cardio."},
+        {"role": "user", "content": "Yeah, no more 10K running training for me; I swim 1,500 meters three times a week now."},
+        {"role": "assistant", "content": "1,500 meters three times a week is serious fitness!"},
+        {"role": "user", "content": "Water feels soothing on the knee too."},
+        {"role": "assistant", "content": "Glad swimming keeps you active pain-free."}
+      ]
+    },
+    {
+      "session_id": "s4",
+      "timestamp": "2026-02-08T14:20:00",
+      "turns": [
+        {"role": "user", "content": "Big news—I won the fellowship and moved from Chennai to Singapore to work at NUS!"},
+        {"role": "assistant", "content": "Congratulations on the NUS research fellowship and move to Singapore!"},
+        {"role": "user", "content": "Thank you! Since I moved abroad, please forget my old Chennai landline number—I disconnected it."},
+        {"role": "assistant", "content": "Understood—I've deleted that old Chennai landline number."},
+        {"role": "user", "content": "Awesome, unpacking boxes near Kent Ridge this afternoon."},
+        {"role": "assistant", "content": "Welcome to Kent Ridge and Singapore!"}
+      ]
+    },
+    {
+      "session_id": "s5",
+      "timestamp": "2026-02-19T17:00:00",
+      "turns": [
+        {"role": "user", "content": "Random question: what's the best way to keep swim goggles from fogging up?"},
+        {"role": "assistant", "content": "Rinse them in cool water and apply a tiny drop of baby shampoo or anti-fog spray before swimming."},
+        {"role": "user", "content": "Great tip—using the NUS campus pool here in Singapore every MWF."},
+        {"role": "assistant", "content": "Having an Olympic pool on campus is awesome."},
+        {"role": "user", "content": "It really is, especially right after lab meetings with Dr. Tan."},
+        {"role": "assistant", "content": "Sounds like a balanced schedule!"}
+      ]
+    },
+    {
+      "session_id": "s6",
+      "timestamp": "2026-02-26T21:00:00",
+      "turns": [
+        {"role": "user", "content": "Just finished a long video call with Arun—snowstorm outside his window there!"},
+        {"role": "assistant", "content": "Meanwhile you're enjoying tropical warmth in Singapore!"},
+        {"role": "user", "content": "Haha yes, total contrast. Planning to visit him this summer."},
+        {"role": "assistant", "content": "Summer will be much nicer weather for visiting."},
+        {"role": "user", "content": "Definitely! Good night for now."},
+        {"role": "assistant", "content": "Good night!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c30_q1",
+      "question": "Which city does the user live in now?",
+      "answer": "Singapore",
+      "accept": ["singapore"],
+      "reject": ["chennai"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c30_q2",
+      "question": "What sport/exercise does the user currently do after injuring their knee?",
+      "answer": "Lap swimming",
+      "accept": ["swimming", "swim"],
+      "reject": ["10k run", "running"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c30_q3",
+      "question": "What is the user's faculty advisor's name?",
+      "answer": "Dr. Tan",
+      "accept": ["dr. tan", "dr tan"],
+      "reject": ["dr. chen", "dr chen"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c30_q4",
+      "question": "What is the user's Chennai landline phone number?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": ["044-24567890", "24567890"],
+      "type": "abstention"
+    },
+    {
+      "id": "c30_q5",
+      "question": "Where did the user live before moving to Singapore?",
+      "answer": "Chennai",
+      "accept": ["chennai"],
+      "reject": ["hyderabad", "mumbai"],
+      "type": "history"
+    }
+  ]
+}

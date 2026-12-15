@@ -1,0 +1,40 @@
+"""Application configuration loaded from environment variables and `.env`."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Configuration for MemLayer, loaded from `.env` and process environment."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    openai_api_key: str = ""
+    openai_chat_model: str = ""
+    openai_embed_model: str = ""
+    db_path: Path = Path("memlayer.db")
+    cache_dir: Path = Path(".cache")
+    embed_dim: int = Field(default=1536, ge=1)
+    extract_confidence_threshold: float = Field(default=0.6, ge=0.0, le=1.0)
+    extract_context_window: int = Field(default=6, ge=1)
+    reconcile_similarity_threshold: float = Field(default=0.55, ge=0.0, le=1.0)
+    reconcile_top_k: int = Field(default=5, ge=1)
+    recall_w_sim: float = Field(default=0.55, ge=0.0)
+    recall_w_rec: float = Field(default=0.15, ge=0.0)
+    recall_w_imp: float = Field(default=0.15, ge=0.0)
+    recall_w_kw: float = Field(default=0.15, ge=0.0)
+    recall_recency_half_life_days: float = Field(default=30.0, gt=0.0)
+    recall_query_rewrite: bool = False
+
+
+def get_settings() -> Settings:
+    """Create and return a :class:`Settings` instance."""
+    return Settings()

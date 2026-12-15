@@ -1,0 +1,65 @@
+{
+  "id": "c18",
+  "user_id": "bench_c18",
+  "category": "contradiction_across_sessions",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-05T10:00:00",
+      "turns": [
+        {"role": "user", "content": "Morning! Just reached our Indiranagar office in Bengaluru."},
+        {"role": "assistant", "content": "Good morning! Do you go into the office most days?"},
+        {"role": "user", "content": "Every single day—honestly I hate working from home and prefer working from the Indiranagar office."},
+        {"role": "assistant", "content": "Having clear separation between home and office helps a lot."},
+        {"role": "user", "content": "Yeah, plus team whiteboarding in person is way faster."},
+        {"role": "assistant", "content": "Nothing beats a real whiteboard for quick system design."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-02T11:00:00",
+      "turns": [
+        {"role": "user", "content": "Hey, setting up an ergonomic desk in my Koramangala apartment."},
+        {"role": "assistant", "content": "Nice! Building a weekend home setup?"},
+        {"role": "user", "content": "Full-time actually—our company closed the Indiranagar office, so I work 100% remotely from home now and love it."},
+        {"role": "assistant", "content": "What a turnaround! Glad remote work grew on you."},
+        {"role": "user", "content": "Zero metro commute saves me ninety minutes every day."},
+        {"role": "assistant", "content": "Ninety minutes back in your day is huge."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c18_q1",
+      "question": "What is the user's current work arrangement?",
+      "answer": "Works 100% remotely from home",
+      "accept": ["remote", "remotely", "from home", "work from home"],
+      "reject": ["indiranagar office", "in-office every day", "hates working from home"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c18_q2",
+      "question": "Does the user still commute to the Indiranagar office every day?",
+      "answer": "No, the Indiranagar office closed and the user works remotely from home.",
+      "accept": ["closed", "no longer", "does not commute", "doesn't commute", "remotely", "from home"],
+      "reject": ["hates working from home", "yes, commutes"],
+      "type": "negation"
+    },
+    {
+      "id": "c18_q3",
+      "question": "Where did the user used to work from before switching to remote work?",
+      "answer": "The Indiranagar office",
+      "accept": ["indiranagar"],
+      "reject": ["whitefield", "electronic city"],
+      "type": "history"
+    },
+    {
+      "id": "c18_q4",
+      "question": "Which Bengaluru neighborhood is the user's apartment in?",
+      "answer": "Koramangala",
+      "accept": ["koramangala"],
+      "reject": ["jayanagar", "malleshwaram"],
+      "type": "single_fact"
+    }
+  ]
+}

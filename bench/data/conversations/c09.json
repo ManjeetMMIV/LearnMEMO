@@ -1,0 +1,65 @@
+{
+  "id": "c09",
+  "user_id": "bench_c09",
+  "category": "changing_fact",
+  "sessions": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-01-12T15:00:00",
+      "turns": [
+        {"role": "user", "content": "My battery barely lasts half a day on my iPhone 14 anymore."},
+        {"role": "assistant", "content": "Cold Dublin weather tends to wear down older batteries faster."},
+        {"role": "user", "content": "True! Also Vodafone coverage inside my apartment has been pretty weak."},
+        {"role": "assistant", "content": "Wi-Fi calling helps a lot if your carrier supports it."},
+        {"role": "user", "content": "Vodafone support told me to wait for a SIM swap, which was frustrating."},
+        {"role": "assistant", "content": "Hopefully it stabilizes or you find a better carrier soon."}
+      ]
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-02-09T18:10:00",
+      "turns": [
+        {"role": "user", "content": "Finally upgraded my phone—switched from the iPhone 14 to a Pixel 9 Pro!"},
+        {"role": "assistant", "content": "Nice jump to Android! How are you finding the Pixel camera?"},
+        {"role": "user", "content": "The camera is fantastic. I also ported my number from Vodafone over to Three Ireland."},
+        {"role": "assistant", "content": "How's the indoor signal with Three so far?"},
+        {"role": "user", "content": "Full 5G bars in my living room now, huge relief."},
+        {"role": "assistant", "content": "Glad both the phone and network upgrades solved the headache!"}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "c09_q1",
+      "question": "What phone does the user currently use?",
+      "answer": "Pixel 9 Pro",
+      "accept": ["pixel 9 pro", "pixel 9"],
+      "reject": ["iphone 14", "iphone"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c09_q2",
+      "question": "Which mobile carrier does the user currently use?",
+      "answer": "Three Ireland",
+      "accept": ["three", "three ireland"],
+      "reject": ["vodafone"],
+      "type": "updated_fact"
+    },
+    {
+      "id": "c09_q3",
+      "question": "What phone did the user have before getting the Pixel 9 Pro?",
+      "answer": "iPhone 14",
+      "accept": ["iphone 14"],
+      "reject": ["samsung", "oneplus"],
+      "type": "history"
+    },
+    {
+      "id": "c09_q4",
+      "question": "What is the user's home Wi-Fi router model?",
+      "answer": "UNKNOWN",
+      "accept": [],
+      "reject": [],
+      "type": "abstention"
+    }
+  ]
+}
