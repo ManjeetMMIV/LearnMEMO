@@ -439,15 +439,26 @@ def test_openrouter_base_url_json_fallback_and_embed_dimensions(
     }
 
 
-def test_chat_fallback_models_sent_as_openrouter_routing(
+def test_chat_falls_back_to_next_model_when_rate_limited(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    seen: list[dict[str, object]] = []
+    import httpx
+    from openai import RateLimitError
+
+    tried: list[str] = []
+    limited = {"a"}
 
     class StubCompletions:
         def create(self, **kwargs: object) -> SimpleNamespace:
-            seen.append(kwargs)
-            msg = SimpleNamespace(content="hi", refusal=None)
+            model = str(kwargs["model"])
+            tried.append(model)
+            assert "extra_body" not in kwargs
+            if model in limited:
+                req = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+                raise RateLimitError(
+                    "per-day limit", response=httpx.Response(429, request=req), body=None
+                )
+            msg = SimpleNamespace(content=f"answer from {model}", refusal=None)
             return SimpleNamespace(
                 choices=[SimpleNamespace(message=msg)],
                 usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1),
@@ -463,16 +474,22 @@ def test_chat_fallback_models_sent_as_openrouter_routing(
             Settings(
                 _env_file=None,  # type: ignore[call-arg]
                 openai_api_key="k",
-                openai_base_url="https://openrouter.ai/api/v1",
-                openai_chat_model="a:free",
+                openai_base_url="https://api.groq.com/openai/v1",
+                openai_chat_model="a",
                 openai_embed_model="e",
                 openai_chat_fallback_models=fallbacks,
                 cache_dir=tmp_path / sub,
-            )
+            ),
+            max_attempts=1,
         )
 
-    make("", "a").chat_text("sys", "x")
-    assert seen[-1]["extra_body"] is None
+    # Rate-limited primary falls through to the first available fallback.
+    assert make(" b , a,c ", "one").chat_text("sys", "x") == "answer from b"
+    assert tried == ["a", "b"]
 
-    make(" b:free , a:free,c:free ", "b").chat_text("sys", "y")
-    assert seen[-1]["extra_body"] == {"models": ["a:free", "b:free", "c:free"]}
+    # Every model limited: the rate-limit error surfaces (API maps it to HTTP 503).
+    limited.update({"b", "c"})
+    tried.clear()
+    with pytest.raises(RateLimitError):
+        make("b,c", "two").chat_text("sys", "y")
+    assert tried == ["a", "b", "c"]

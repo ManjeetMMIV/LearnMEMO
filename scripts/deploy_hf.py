@@ -30,11 +30,12 @@ IGNORE = shutil.ignore_patterns(
     "__pycache__", "*.pyc", "*.db", "*.db-wal", "*.db-shm", "*.log", ".cache", ".env*"
 )
 
-# Best free OpenRouter models as of the last probe (see PROGRESS.md); overridable via .env.
+# Groq chat + OpenRouter embeddings (same as render.yaml); overridable via .env.
 DEFAULT_VARIABLES = {
-    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
-    "OPENAI_CHAT_MODEL": "nvidia/nemotron-3.5-super-vl:free",
-    "OPENAI_CHAT_FALLBACK_MODELS": "meta/muse-ember-1.1:free,openrouter/free",
+    "OPENAI_BASE_URL": "https://api.groq.com/openai/v1",
+    "OPENAI_CHAT_MODEL": "openai/gpt-oss-120b",
+    "OPENAI_CHAT_FALLBACK_MODELS": "qwen/qwen3.8-27b,openai/gpt-oss-20b",
+    "OPENAI_EMBED_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_EMBED_MODEL": "nvidia/nemotron-3.5-embed-8b:free",
     "EMBED_DIM": "4096",
 }
@@ -70,6 +71,9 @@ def main() -> None:
     )
 
     api.add_space_secret(args.space, "OPENAI_API_KEY", api_key)
+    embed_key = (env.get("OPENAI_EMBED_API_KEY") or "").strip()
+    if embed_key:
+        api.add_space_secret(args.space, "OPENAI_EMBED_API_KEY", embed_key)
     for name, default in DEFAULT_VARIABLES.items():
         value = (env.get(name) or "").strip() or default
         api.add_space_variable(args.space, name, value)

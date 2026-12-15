@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol, TypeVar, runtime_checkable
@@ -27,6 +28,9 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 from memlayer.config import Settings, get_settings
 
 T = TypeVar("T", bound=BaseModel)
+R = TypeVar("R")
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -425,16 +429,31 @@ class LLM(BaseLLM):
             self._embed_client = OpenAI(api_key=api_key, base_url=base_url)
         return self._embed_client
 
-    def _chat_extra_body(self) -> dict[str, Any] | None:
-        """OpenRouter fallback routing: primary model first, then configured fallbacks."""
-        fallbacks = [
-            m.strip()
-            for m in self._settings.openai_chat_fallback_models.split(",")
-            if m.strip() and m.strip() != self.chat_model
-        ]
-        if not fallbacks:
-            return None
-        return {"models": [self.chat_model, *fallbacks]}
+    def _chat_models(self) -> list[str]:
+        """Primary chat model first, then OPENAI_CHAT_FALLBACK_MODELS (deduplicated)."""
+        models = [self.chat_model]
+        for name in self._settings.openai_chat_fallback_models.split(","):
+            name = name.strip()
+            if name and name not in models:
+                models.append(name)
+        return models
+
+    def _with_model_fallback(self, call: Callable[[str], R]) -> R:
+        """Run `call(model)` on each configured model until one is not rate-limited.
+
+        Works with any OpenAI-compatible provider (Groq, OpenRouter, ...): each model has
+        already had its own retries; only a rate limit moves on to the next model.
+        """
+        models = self._chat_models()
+        for i, model in enumerate(models):
+            try:
+                return call(model)
+            except RateLimitError:
+                if i == len(models) - 1:
+                    raise
+                logger.warning("Chat model %s is rate-limited; falling back to %s",
+                               model, models[i + 1])
+        raise AssertionError("unreachable")
 
     def _run_with_retry(self, fn: Any) -> Any:
         retrying = retry(
@@ -462,7 +481,7 @@ class LLM(BaseLLM):
         return text
 
     def _raw_chat_json_fallback(
-        self, client: OpenAI, system: str, user: str, schema: type[T]
+        self, client: OpenAI, model: str, system: str, user: str, schema: type[T]
     ) -> tuple[T, int, int]:
         schema_json = json.dumps(schema.model_json_schema(), ensure_ascii=False)
         fallback_sys = (
@@ -476,11 +495,10 @@ class LLM(BaseLLM):
         ]
         response = self._run_with_retry(
             lambda: client.chat.completions.create(
-                model=self.chat_model,
+                model=model,
                 messages=messages,  # type: ignore[arg-type]
                 response_format={"type": "json_object"},
                 temperature=0,
-                extra_body=self._chat_extra_body(),
             )
         )
         content = self._strip_json_fences(response.choices[0].message.content or "")
@@ -491,6 +509,13 @@ class LLM(BaseLLM):
         return parsed, prompt_tokens, completion_tokens
 
     def _raw_chat_json(self, system: str, user: str, schema: type[T]) -> tuple[T, int, int]:
+        return self._with_model_fallback(
+            lambda model: self._raw_chat_json_model(model, system, user, schema)
+        )
+
+    def _raw_chat_json_model(
+        self, model: str, system: str, user: str, schema: type[T]
+    ) -> tuple[T, int, int]:
         client = self._get_client()
         messages = [
             {"role": "system", "content": system},
@@ -500,21 +525,20 @@ class LLM(BaseLLM):
         try:
             response = self._run_with_retry(
                 lambda: client.chat.completions.parse(
-                    model=self.chat_model,
+                    model=model,
                     messages=messages,  # type: ignore[arg-type]
                     response_format=schema,
                     temperature=0,
-                    extra_body=self._chat_extra_body(),
                 )
             )
         except BadRequestError:
             if not use_custom_base:
                 raise
-            return self._raw_chat_json_fallback(client, system, user, schema)
+            return self._raw_chat_json_fallback(client, model, system, user, schema)
         except APIStatusError as exc:
             if not use_custom_base or exc.status_code not in (400, 422):
                 raise
-            return self._raw_chat_json_fallback(client, system, user, schema)
+            return self._raw_chat_json_fallback(client, model, system, user, schema)
 
         message = response.choices[0].message
         if message.refusal:
@@ -537,6 +561,11 @@ class LLM(BaseLLM):
         return message.parsed, prompt_tokens, completion_tokens
 
     def _raw_chat_text(self, system: str, user: str) -> tuple[str, int, int]:
+        return self._with_model_fallback(
+            lambda model: self._raw_chat_text_model(model, system, user)
+        )
+
+    def _raw_chat_text_model(self, model: str, system: str, user: str) -> tuple[str, int, int]:
         client = self._get_client()
         messages = [
             {"role": "system", "content": system},
@@ -544,10 +573,9 @@ class LLM(BaseLLM):
         ]
         response = self._run_with_retry(
             lambda: client.chat.completions.create(
-                model=self.chat_model,
+                model=model,
                 messages=messages,  # type: ignore[arg-type]
                 temperature=0,
-                extra_body=self._chat_extra_body(),
             )
         )
         message = response.choices[0].message

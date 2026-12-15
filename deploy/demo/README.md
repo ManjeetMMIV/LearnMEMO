@@ -18,8 +18,8 @@ recalls them for each question, and supersedes outdated facts while keeping thei
 - **Inspector**: view, edit, delete, restore and export memories, with full history.
 - **Benchmark**: results from the 30-conversation recall benchmark.
 
-The `demo_story` user is seeded on startup. It runs on free OpenRouter models, so replies can
-be slow when the free tier is busy. Data is stored in the container and resets when the Space
+The `demo_story` user is seeded on startup. Chat runs on Groq's free tier and embeddings on
+OpenRouter, so replies can fail for a while when a free quota runs out. Data is stored in the container and resets when the Space
 restarts.
 
 Source: https://github.com/ManjeetMMIV/LearnMEMO

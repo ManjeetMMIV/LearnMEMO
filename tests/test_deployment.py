@@ -175,7 +175,8 @@ def test_deployment_manifests_and_dockerfiles_are_valid() -> None:
     demo = (ROOT / "render.yaml").read_text(encoding="utf-8")
     assert "plan: free" in demo
     assert "dockerfilePath: ./deploy/demo/Dockerfile" in demo
-    assert "OPENAI_API_KEY\n        sync: false" in demo
+    assert "OPENAI_API_KEY          # your Groq key (gsk_...)\n        sync: false" in demo
+    assert "OPENAI_EMBED_API_KEY    # your OpenRouter key (sk-or-...)\n        sync: false" in demo
     demo_df = (ROOT / "deploy" / "demo" / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY deploy/demo/start.sh" in demo_df
     start = (ROOT / "deploy" / "demo" / "start.sh").read_bytes()

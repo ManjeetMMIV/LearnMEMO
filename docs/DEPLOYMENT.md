@@ -52,10 +52,13 @@ docker compose up --build
 
 [render.yaml](../render.yaml) deploys one **free** web service from
 [deploy/demo/Dockerfile](../deploy/demo/Dockerfile): the API runs inside the container and the
-Streamlit UI is public. It uses free OpenRouter models (with fallbacks for rate limits).
+Streamlit UI is public. Chat runs on Groq's free tier (`openai/gpt-oss-120b`, falling back to
+`qwen/qwen3.8-27b` and `openai/gpt-oss-20b` when a model is rate-limited); embeddings run on
+OpenRouter (`nvidia/nemotron-3.5-embed-8b:free`), since Groq has no embedding models.
 
 1. Render dashboard → **New** → **Blueprint** → pick this GitHub repo.
-2. When asked, paste your OpenRouter key into `OPENAI_API_KEY`, then **Apply**.
+2. When asked, paste your **Groq** key into `OPENAI_API_KEY` and your **OpenRouter** key into
+   `OPENAI_EMBED_API_KEY`, then **Apply**.
 3. Open the `memlayer-demo` URL once the build finishes (first build takes a few minutes).
 
 Free services sleep after ~15 minutes idle (first request then takes ~1 minute) and have no
