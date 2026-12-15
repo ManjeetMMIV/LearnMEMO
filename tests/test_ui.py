@@ -218,3 +218,85 @@ def test_streamlit_apptest_chat_supersede_inspect_edit_delete(tmp_path: Path) ->
             assert store.get_memory("demo", active_id).status == "deleted"
     finally:
         store.close()
+
+
+def test_streamlit_apptest_decay_demo_archive_and_restore(tmp_path: Path) -> None:
+    from datetime import UTC, datetime
+
+    from memlayer.models import MemoryCreate
+
+    store, test_client = _build_api_test_client(tmp_path)
+    try:
+        old = datetime(2025, 1, 1, tzinfo=UTC)
+        trivia = store.add_memory(
+            "demo",
+            MemoryCreate(subject="user", attribute="saw_bird", value="heron",
+                         statement="The user saw a heron.", category="trivia",
+                         importance=0.4, valid_from=old),
+        )
+        pref = store.add_memory(
+            "demo",
+            MemoryCreate(subject="user", attribute="drink", value="tea",
+                         statement="The user prefers tea.", category="preference",
+                         importance=0.6, valid_from=old),
+        )
+        with test_client:
+            api_client = MemLayerAPIClient("http://testserver", http_client=test_client)
+            app_path = Path(__file__).resolve().parent.parent / "ui" / "app.py"
+            at = AppTest.from_file(app_path, default_timeout=15.0)
+            at.session_state["api_client_override"] = api_client
+            at.run()
+            assert not at.exception
+
+            # Dry run previews without archiving.
+            next(b for b in at.button if b.key == "decay_run_demo").click().run()
+            assert not at.exception
+            assert any("would archive 1 of 2" in m.value for m in at.markdown)
+            assert store.get_memory("demo", trivia.id).status == "active"
+
+            # Real run archives the stale trivia; the preference survives.
+            next(c for c in at.checkbox if c.key == "decay_dry_demo").uncheck().run()
+            next(b for b in at.button if b.key == "decay_run_demo").click().run()
+            assert not at.exception
+            assert store.get_memory("demo", trivia.id).status == "archived"
+            assert store.get_memory("demo", pref.id).status == "active"
+
+            # Find it among inactive memories and restore it from the Inspector.
+            next(t for t in at.toggle if t.key == "inspector_show_inactive").set_value(True).run()
+            select = next(s for s in at.selectbox if s.key == "inspector_select_memory")
+            select.set_value(trivia.id).run()
+            next(b for b in at.button if b.key == f"restore_{trivia.id}").click().run()
+            assert not at.exception
+            assert store.get_memory("demo", trivia.id).status == "active"
+            events = [e.event for e in store.get_history("demo", trivia.id)]
+            assert events == ["ADD", "ARCHIVE", "RESTORE"]
+    finally:
+        store.close()
+
+
+def test_streamlit_apptest_delete_namespace_needs_typed_confirm(tmp_path: Path) -> None:
+    from memlayer.models import MemoryCreate
+
+    store, test_client = _build_api_test_client(tmp_path)
+    try:
+        store.add_memory(
+            "demo",
+            MemoryCreate(subject="user", attribute="drink", value="tea",
+                         statement="The user prefers tea.", category="preference"),
+        )
+        with test_client:
+            api_client = MemLayerAPIClient("http://testserver", http_client=test_client)
+            app_path = Path(__file__).resolve().parent.parent / "ui" / "app.py"
+            at = AppTest.from_file(app_path, default_timeout=15.0)
+            at.session_state["api_client_override"] = api_client
+            at.run()
+            delete_btn = next(b for b in at.button if b.key == "ns_delete_demo")
+            assert delete_btn.disabled
+
+            next(t for t in at.text_input if t.key == "ns_confirm_demo").set_value("demo").run()
+            next(b for b in at.button if b.key == "ns_delete_demo").click().run()
+            assert not at.exception
+            assert store.list_memories("demo") == []
+            assert any("Deleted namespace" in s.value for s in at.success)
+    finally:
+        store.close()

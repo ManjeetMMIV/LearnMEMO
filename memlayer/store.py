@@ -22,6 +22,7 @@ from memlayer.models import (
     MemoryStatus,
     Turn,
     TurnRole,
+    UserStats,
     ensure_utc,
     new_id,
     utc_now,
@@ -795,6 +796,68 @@ class MemoryStore:
                 (memory_id, user_id),
             ).fetchall()
         return [_row_to_event(row) for row in rows]
+
+    def list_events(self, user_id: str) -> list[MemoryEvent]:
+        """Return every history event in `user_id`'s namespace, oldest first."""
+        _require_user_id(user_id)
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT * FROM memory_events WHERE user_id = ?
+                ORDER BY created_at ASC, rowid ASC
+                """,
+                (user_id,),
+            ).fetchall()
+        return [_row_to_event(row) for row in rows]
+
+    def get_user_stats(self, user_id: str) -> UserStats:
+        """Return memory/event/turn counts and activity range for `user_id` only."""
+        _require_user_id(user_id)
+        with self._lock:
+            status_rows = self._conn.execute(
+                "SELECT status, COUNT(*) AS n FROM memories WHERE user_id = ? GROUP BY status",
+                (user_id,),
+            ).fetchall()
+            category_rows = self._conn.execute(
+                """
+                SELECT category, COUNT(*) AS n FROM memories
+                WHERE user_id = ? AND status = 'active' GROUP BY category
+                """,
+                (user_id,),
+            ).fetchall()
+            events = self._conn.execute(
+                "SELECT COUNT(*) FROM memory_events WHERE user_id = ?", (user_id,)
+            ).fetchone()[0]
+            turn_row = self._conn.execute(
+                """
+                SELECT COUNT(*) AS n, COUNT(DISTINCT session_id) AS sessions
+                FROM turns WHERE user_id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+            span = self._conn.execute(
+                """
+                SELECT MIN(ts) AS first_ts, MAX(ts) AS last_ts FROM (
+                    SELECT created_at AS ts FROM memories WHERE user_id = ?
+                    UNION ALL SELECT updated_at FROM memories WHERE user_id = ?
+                    UNION ALL SELECT created_at FROM turns WHERE user_id = ?
+                    UNION ALL SELECT created_at FROM memory_events WHERE user_id = ?
+                )
+                """,
+                (user_id, user_id, user_id, user_id),
+            ).fetchone()
+        by_status = {row["status"]: row["n"] for row in status_rows}
+        return UserStats(
+            user_id=user_id,
+            total_memories=sum(by_status.values()),
+            by_status=by_status,
+            active_by_category={row["category"]: row["n"] for row in category_rows},
+            events=events,
+            turns=turn_row["n"],
+            sessions=turn_row["sessions"],
+            first_activity=_iso_to_dt(span["first_ts"]),
+            last_activity=_iso_to_dt(span["last_ts"]),
+        )
 
     def find_by_slot(
         self,

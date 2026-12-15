@@ -228,3 +228,32 @@
 
 ### Next
 - Phase 9: bonus features (decay, namespaces, export/import).
+
+---
+
+## Phase 9 — Bonus Features (Decay, Namespaces, Export/Import)
+**Status:** Done (branch `phase-9`)
+
+### Done
+- **Decay** ([memlayer/decay.py](memlayer/decay.py)): `strength = importance * 0.5^(days since last access / half_life) * (1 + boost * ln(1 + access_count))`, capped at 1. Per-category half-lives are in config (`DECAY_HALF_LIFE_DAYS`, default trivia 14 d, plan 90 d, other 180 d; preference/biographical/relationship/skill never decay), threshold `DECAY_ARCHIVE_THRESHOLD=0.15`, boost `DECAY_ACCESS_BOOST=0.25`.
+  - `run_decay(user_id, now, dry_run=)` archives (`status=archived` + `ARCHIVE` event, actor `system`), never hard-deletes. Archived memories leave the vector index and recall.
+  - `restore_memory()` sets them active again with a `RESTORE` event and resets the decay clock. A restore is never timestamped before the memory's last change, so the history stays in order after a simulated (future-dated) decay pass.
+  - API: `POST /users/{u}/maintenance/decay` (`now`, `dry_run`), `POST /users/{u}/memories/{id}/restore`.
+  - UI Inspector: "Decay" panel with *simulate N days ahead*, dry-run preview and a strength table; "Restore from archive" button on archived memories. Turning on the inactive toggle now resets the status filter to "all" (archived memories were hidden before).
+  - Benchmark check: `python -m bench.decay_check [--out reports/]` (deterministic, no LLM). Unused trivia is archived by day 30, frequently recalled trivia survives to day 30, a plan survives 90 days, and preferences, biographical facts, relationships and skills are still active at day 365. `bench.run` now appends this section to `report.md` and records `decay_check_passed` in `summary.json`.
+- **Namespaces**: `GET /users/{u}/stats` (memories by status, active by category, events, turns, sessions, activity range) and `DELETE /users/{u}?confirm=<u>` (400 without a matching confirm, 404 for unknown users). UI: stats metrics and a delete action enabled only after typing the user id.
+- **Export/import** ([memlayer/portability.py](memlayer/portability.py)): versioned JSON (`format=memlayer.export`, `version=1`, embed model, memories, events, optional turns), validated by strict Pydantic models (unknown fields, wrong version, dangling links all rejected).
+  - Soft-deleted memories are excluded by default (`include_deleted=true` for a complete copy), so forgotten data doesn't leak into export files.
+  - Import (`mode=merge|replace`) re-embeds every memory with the current model, gives every record a new ID and remaps the links between them, and skips exact duplicates in merge mode. Embedding happens before any write and all writes are one transaction, so a failure leaves the namespace untouched.
+  - API: `GET /users/{u}/export`, `POST /users/{u}/import`. UI: download/upload in the Inspector.
+- Tests: [tests/test_decay.py](tests/test_decay.py), [tests/test_portability.py](tests/test_portability.py) (round trip: export → JSON → import into a new user gives identical memories, statuses, supersession links, history and turns), [tests/test_api_phase9.py](tests/test_api_phase9.py) (incl. cross-namespace isolation), and two new Streamlit `AppTest` flows (decay demo archive → restore; typed-confirm namespace delete).
+- Verified: `ruff check .` passes, `pytest -q` 72 passed, `pytest -m live` 3 passed, `python -m bench.decay_check` PASS, and a real-server smoke test (live ingest → stats → decay dry run → export → import into a copy → recall returns the current city; delete without confirm → 400).
+
+### Known Issues / Notes
+- The extractor marks one-off events ("saw a heron this morning") as transient and doesn't store them, so in live use decay mainly affects trivia the extractor judged durable but minor.
+- The decay demo uses simulated time; ARCHIVE events from a simulated pass carry the simulated date.
+- Import always re-embeds (embeddings are not exported), which costs one embedding call per memory; the disk cache makes repeats free.
+- The 404 for an unknown namespace reuses the generic "Memory not found." message.
+
+### Next
+- Phase 10: polish and demo.

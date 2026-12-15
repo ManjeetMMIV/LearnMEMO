@@ -314,3 +314,43 @@ class QueryRewriteOutput(StrictSchemaModel):
     phrases: list[str] = Field(
         description="1 to 3 concise search phrases or declarative statements to match memories."
     )
+
+
+class DecayItem(BaseModel):
+    """Decay evaluation of one active memory."""
+
+    memory_id: str
+    statement: str
+    category: MemoryCategory
+    importance: float
+    access_count: int
+    age_days: float
+    half_life_days: float | None = None
+    strength: float
+    archived: bool = False
+
+
+class DecayReport(BaseModel):
+    """Outcome of one `run_decay` pass over a user's active memories."""
+
+    user_id: str
+    now: datetime
+    threshold: float
+    dry_run: bool = False
+    evaluated: int = 0
+    archived_count: int = 0
+    items: list[DecayItem] = Field(default_factory=list)
+
+
+class UserStats(BaseModel):
+    """Per-namespace counts for memories, history events, turns, and sessions."""
+
+    user_id: str
+    total_memories: int = 0
+    by_status: dict[str, int] = Field(default_factory=dict)
+    active_by_category: dict[str, int] = Field(default_factory=dict)
+    events: int = 0
+    turns: int = 0
+    sessions: int = 0
+    first_activity: datetime | None = None
+    last_activity: datetime | None = None

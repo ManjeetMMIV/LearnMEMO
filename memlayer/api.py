@@ -15,8 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from memlayer.agent import MemoryAgent
 from memlayer.config import Settings, get_settings
+from memlayer.decay import restore_memory, run_decay
 from memlayer.llm import LLM, LLMProtocol
 from memlayer.models import (
+    DecayReport,
     IngestAction,
     IngestResult,
     Memory,
@@ -26,7 +28,9 @@ from memlayer.models import (
     RecalledMemory,
     ScoreBreakdown,
     TurnRole,
+    UserStats,
 )
+from memlayer.portability import ExportBundle, ImportMode, ImportResult, export_user, import_user
 from memlayer.recall import recall
 from memlayer.reconcile import ingest
 from memlayer.store import MemoryNotFoundError, MemoryStore, NamespaceError
@@ -224,6 +228,32 @@ class HealthResponse(BaseModel):
     """Response payload for `GET /health`."""
 
     status: str = "ok"
+
+
+class DecayRequest(BaseModel):
+    """Options for a decay maintenance pass."""
+
+    now: datetime | None = Field(
+        default=None,
+        description="Evaluation time (defaults to the current time). Set a future time to "
+        "simulate the passage of time.",
+    )
+    dry_run: bool = Field(default=False, description="Report strengths without archiving.")
+
+
+class RestoreRequest(BaseModel):
+    """Options for restoring an archived memory."""
+
+    reason: str = "restored via API"
+
+
+class DeleteNamespaceResponse(BaseModel):
+    """Result of deleting a whole user namespace."""
+
+    user_id: str
+    deleted_memories: int
+    deleted_events: int
+    deleted_turns: int
 
 
 @dataclass
@@ -461,6 +491,125 @@ def create_app(
             memory_id=memory_id,
             hard=hard,
             status="purged" if hard else "deleted",
+        )
+
+    def _require_namespace(runtime: _Runtime, user_id: str) -> None:
+        if user_id not in runtime.store.list_users():
+            raise MemoryNotFoundError(f"User namespace {user_id!r} does not exist.")
+
+    @fastapi_app.post(
+        "/users/{user_id}/memories/{memory_id}/restore",
+        response_model=MemoryDetailResponse,
+        tags=["memory"],
+    )
+    def restore_archived_memory(
+        user_id: str,
+        memory_id: str,
+        runtime: RuntimeDep,
+        body: RestoreRequest | None = None,
+    ) -> MemoryDetailResponse:
+        """Return an archived memory to `active` and log a `RESTORE` event."""
+        restored = restore_memory(
+            user_id,
+            memory_id,
+            store=runtime.store,
+            reason=(body or RestoreRequest()).reason,
+        )
+        history = runtime.store.get_history(user_id, memory_id)
+        return MemoryDetailResponse(memory=MemoryOut.from_memory(restored), history=history)
+
+    @fastapi_app.post(
+        "/users/{user_id}/maintenance/decay",
+        response_model=DecayReport,
+        tags=["maintenance"],
+    )
+    def decay_memories(
+        user_id: str,
+        runtime: RuntimeDep,
+        body: DecayRequest | None = None,
+    ) -> DecayReport:
+        """Archive low-strength memories (e.g. old trivia). Nothing is hard-deleted."""
+        _require_namespace(runtime, user_id)
+        opts = body or DecayRequest()
+        return run_decay(
+            user_id,
+            opts.now,
+            store=runtime.store,
+            settings=runtime.settings,
+            dry_run=opts.dry_run,
+        )
+
+    @fastapi_app.get("/users/{user_id}/stats", response_model=UserStats, tags=["users"])
+    def user_stats(user_id: str, runtime: RuntimeDep) -> UserStats:
+        """Counts of memories by status/category, events, turns, and sessions for one user."""
+        _require_namespace(runtime, user_id)
+        return runtime.store.get_user_stats(user_id)
+
+    @fastapi_app.delete(
+        "/users/{user_id}",
+        response_model=DeleteNamespaceResponse,
+        tags=["users"],
+    )
+    def delete_namespace(
+        user_id: str,
+        runtime: RuntimeDep,
+        confirm: Annotated[
+            str, Query(description="Must equal the user_id, to prevent accidental deletion.")
+        ] = "",
+    ) -> DeleteNamespaceResponse:
+        """Permanently delete every memory, event, and turn in `user_id`'s namespace."""
+        if confirm != user_id:
+            raise ValueError("Set ?confirm=<user_id> to delete this namespace.")
+        _require_namespace(runtime, user_id)
+        stats = runtime.store.get_user_stats(user_id)
+        deleted = runtime.store.delete_user_namespace(user_id)
+        return DeleteNamespaceResponse(
+            user_id=user_id,
+            deleted_memories=deleted,
+            deleted_events=stats.events,
+            deleted_turns=stats.turns,
+        )
+
+    @fastapi_app.get(
+        "/users/{user_id}/export",
+        response_model=ExportBundle,
+        tags=["portability"],
+    )
+    def export_namespace(
+        user_id: str,
+        runtime: RuntimeDep,
+        include_turns: Annotated[bool, Query()] = True,
+        include_deleted: Annotated[bool, Query()] = False,
+    ) -> ExportBundle:
+        """Export memories, history, and (optionally) turns as versioned JSON."""
+        _require_namespace(runtime, user_id)
+        return export_user(
+            user_id,
+            store=runtime.store,
+            embed_model=runtime.settings.openai_embed_model,
+            include_turns=include_turns,
+            include_deleted=include_deleted,
+        )
+
+    @fastapi_app.post(
+        "/users/{user_id}/import",
+        response_model=ImportResult,
+        tags=["portability"],
+    )
+    def import_namespace(
+        user_id: str,
+        body: ExportBundle,
+        runtime: RuntimeDep,
+        mode: Annotated[ImportMode, Query()] = "merge",
+    ) -> ImportResult:
+        """Import an export file (`mode=merge` keeps existing data, `replace` wipes it first)."""
+        return import_user(
+            user_id,
+            body,
+            mode=mode,
+            store=runtime.store,
+            llm=runtime.llm,
+            embed_model=runtime.settings.openai_embed_model,
         )
 
     @fastapi_app.post(
