@@ -257,3 +257,30 @@
 
 ### Next
 - Phase 10: polish and demo.
+
+---
+
+## Phase 10 — Polish and Demo
+**Status:** Done (branch `phase-10`)
+
+### Done
+- [README.md](README.md): the problem, a mermaid architecture diagram, how extraction → reconciliation → recall → decay → portability work, data model, full API table, quickstart, benchmark results (with the honest comparison against raw RAG), design decisions, limitations, and next steps. Report charts are now committed so the README and report render on GitHub.
+- [scripts/seed_demo.py](scripts/seed_demo.py): seeds `demo_story` through the API's `/ingest` (real pipeline). Aarav moves Mumbai → Pune, changes job Finlytics/data analyst → Quantiva/ML engineer, corrects his sister's name Priya → Riya, plus preferences and one trivia fact for the decay demo. It resets the namespace on rerun and checks the corrected slots afterwards.
+- [run.ps1](run.ps1) / [run.sh](run.sh) (stand-ins for `make demo`; `make` isn't installed here):
+  - check `.env` and the key → `uv sync` (pip fallback) → port check → API → wait for `/health` → seed → Streamlit with `demo_story` preselected → clean shutdown
+  - options: `-NoSeed`/`--no-seed`, `-NoBrowser`, custom ports
+  - wait up to 3 min on a cold first start and fail at once with the log if a process dies
+  - `.gitattributes` keeps `run.sh` LF and executable
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): 3-minute walkthrough. Every chat step was checked against a freshly seeded server: "where do I live/work" → Pune/Quantiva, "before Pune?" → Mumbai, "switched VS Code → Neovim" → SUPERSEDE, and a decay dry run flags only the trivia.
+- UI: default user configurable via `MEMLAYER_DEFAULT_USER`. The Benchmark tab now picks the newest *benchmark summary* by its recorded run timestamp; before, it used file times (meaningless after a fresh clone) and would have picked up `decay_check.json`. Regression test added.
+- `.env.example` covers every setting (checked against `Settings`).
+- **Done-when check:** fresh `git clone` → `.env` → `run.ps1` gave a working demo in **~74 s** (cold LLM cache, real seeding calls). `run.sh` was also checked from the clone in Git Bash. `ruff check .` passes, `pytest -q` 73 passed.
+
+### Known Issues / Notes
+- The first fresh-clone attempt failed: the API needed ~50 s on its first cold start and the script waited only 60 s. Fixed with a 3-minute wait.
+- Corrections don't cascade (after Priya → Riya, "Priya lives in Bengaluru" stays active). This is documented in the README limitations and in the demo script.
+- The timing excludes downloading packages from scratch (the uv cache was warm on this machine); on a new machine add the time for `uv sync` to download dependencies.
+- LLM output varies slightly between cold runs (statement wording), but the seeded story checks passed every time.
+
+### Next
+- Project complete per PLAN.md. Candidates from the README: a long-history benchmark, cascading entity renames, better handling of negations.

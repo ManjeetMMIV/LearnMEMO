@@ -300,3 +300,27 @@ def test_streamlit_apptest_delete_namespace_needs_typed_confirm(tmp_path: Path) 
             assert any("Deleted namespace" in s.value for s in at.success)
     finally:
         store.close()
+
+
+def test_benchmark_loader_uses_run_timestamp_and_ignores_other_json(tmp_path: Path) -> None:
+    reports_dir = tmp_path / "reports"
+    for ts, acc in (("20260101_000000", 0.80), ("20260301_000000", 0.95)):
+        run_dir = reports_dir / ts
+        run_dir.mkdir(parents=True)
+        (run_dir / "summary.json").write_text(
+            json.dumps({"timestamp": ts, "systems": {"memlayer": {"accuracy": acc}}}),
+            encoding="utf-8",
+        )
+        # Same file time for every file, as after a fresh git clone.
+        os.utime(run_dir / "summary.json", (5000, 5000))
+    # Non-summary JSON next to the newest run and at the root must be ignored.
+    (reports_dir / "20260301_000000" / "decay_check.json").write_text(
+        json.dumps({"passed": True}), encoding="utf-8"
+    )
+    (reports_dir / "decay_check.json").write_text(json.dumps({"passed": True}), encoding="utf-8")
+
+    loaded = load_latest_benchmark_report(reports_dir)
+    assert loaded is not None
+    path, data, _pngs = loaded
+    assert path == reports_dir / "20260301_000000" / "summary.json"
+    assert data["systems"]["memlayer"]["accuracy"] == 0.95
