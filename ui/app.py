@@ -319,37 +319,9 @@ def _render_sidebar() -> tuple[MemLayerAPIClient, bool, str, str]:
     with st.sidebar:
         st.title("MemLayer")
         st.caption("Agent Memory Inspector & Demo")
-        st.divider()
-        st.caption("CONNECTION")
 
-        default_url = _normalize_api_url(os.getenv("MEMLAYER_API_URL", "http://127.0.0.1:8000"))
-        lock_api_url = os.getenv("MEMLAYER_LOCK_API_URL", "").strip().lower() in {
-            "1",
-            "true",
-            "yes",
-        }
-        server_key = os.getenv("MEMLAYER_API_KEY", "").strip()
-        if lock_api_url:
-            api_url = default_url
-            st.caption("Connected to configured backend API")
-        else:
-            api_url = _normalize_api_url(
-                st.text_input("API URL", value=default_url, key="api_url_input")
-            )
-
-        # Scope the server-side MEMLAYER_API_KEY strictly to the configured default backend URL
-        # so editing the URL in a shared browser session can never forward the secret elsewhere.
-        using_server_target = _same_origin(api_url, default_url)
-        if using_server_target and server_key:
-            effective_key = server_key
-        else:
-            effective_key = st.text_input(
-                "API Key (if protected)",
-                value="",
-                type="password",
-                key="manual_api_key_input",
-            ).strip()
-
+        api_url = _normalize_api_url(os.getenv("MEMLAYER_API_URL", "http://127.0.0.1:8000"))
+        effective_key = os.getenv("MEMLAYER_API_KEY", "").strip()
         client = _get_client(api_url, api_key=effective_key)
 
         api_online = False
@@ -372,7 +344,7 @@ def _render_sidebar() -> tuple[MemLayerAPIClient, bool, str, str]:
                 remote_users = []
                 if "HTTP 401" in str(exc):
                     api_online = False
-                    st.warning("API requires a valid key — set `MEMLAYER_API_KEY` or enter it.")
+                    st.warning("API requires a valid `MEMLAYER_API_KEY`.")
 
         merged_users = list(
             dict.fromkeys([*remote_users, *st.session_state["known_users"], "demo"])
